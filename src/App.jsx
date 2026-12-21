@@ -33,7 +33,7 @@ const useLang = () => useContext(LangContext);
 
 const T = {
   en: {
-    nav: ["ABOUT","NOTABLE","STATS","PROGRESSION","GEOGRAPHY","RECENT"],
+    nav: ["ORIGIN","RACES","NUMBERS","THE PATH","THE WORLD","RECENT"],
     synced: (t) => `· synced ${t}`,
     motto: "Shugyō — the quiet discipline of giving yourself to a demanding process, often repetitive, uncomfortable, and humbling, day after day — not because it is easy or glamorous, but because the repetition itself becomes the path to refining skill, character, and self-mastery.",
     activities: "ACTIVITIES", kilometers: "KILOMETERS", miles: "MILES", hours: "HOURS", mClimbed: "M CLIMBED", ftClimbed: "FT CLIMBED",
@@ -91,11 +91,11 @@ const T = {
     translateCountry: (c) => c,
     dnfNote: "DNF — Did not finish | DNS — Did not start | DNC — Did not count",
     unofficialNote: "Watch times from Strava; official results pending",
-    annualDist: "Annual Distance", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", sectionNotable: "NOTABLE", sectionStats: "Statistics", sectionGeo: "GEOGRAPHY", sectionProg: "PROGRESSION",
+    annualDist: "Annual Distance", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", sectionNotable: "KEY", sectionStats: "The Numbers", sectionGeo: "THE WORLD", sectionProg: "THE PATH",
     statsSubtitle: (tab) => `${tab.charAt(0).toUpperCase()+tab.slice(1)}`,
   },
   pt: {
-    nav: ["SOBRE","DESTAQUES","ESTATÍSTICAS","PROGRESSÃO","GEOGRAFIA","RECENTES"],
+    nav: ["ORIGEM","PROVAS","NÚMEROS","O CAMINHO","O MUNDO","RECENTES"],
     synced: (t) => `· sincronizado ${t}`,
     motto: "Shugyō — a disciplina silenciosa de se entregar a um processo exigente, muitas vezes repetitivo, desconfortável e capaz de nos colocar no devido lugar, dia após dia — não porque ele é fácil ou glamouroso, mas porque a própria repetição se torna o caminho para refinar habilidade, caráter e autodomínio.",
     activities: "ATIVIDADES", kilometers: "QUILÔMETROS", miles: "MILHAS", hours: "HORAS", mClimbed: "M ESCALADOS", ftClimbed: "PÉS ESCALADOS",
@@ -153,7 +153,7 @@ const T = {
     translateCountry: (c) => ({ "Brazil":"Brasil","Portugal":"Portugal","United States":"Estados Unidos","Argentina":"Argentina","Uruguay":"Uruguai","Chile":"Chile","Colombia":"Colômbia","Peru":"Peru","France":"França","Spain":"Espanha","Italy":"Itália","Germany":"Alemanha","United Kingdom":"Reino Unido","Japan":"Japão","Mexico":"México","Panama":"Panamá","Australia":"Austrália","Netherlands":"Holanda","Switzerland":"Suíça","Austria":"Áustria","Belgium":"Bélgica","Sweden":"Suécia","Norway":"Noruega","Denmark":"Dinamarca","Finland":"Finlândia","Ireland":"Irlanda","Greece":"Grécia","Croatia":"Croácia","Czech Republic":"República Checa","Poland":"Polônia","Hungary":"Hungria","Romania":"Romênia","South Africa":"África do Sul","New Zealand":"Nova Zelândia","Canada":"Canadá","Singapore":"Singapura","Thailand":"Tailândia" })[c] || c,
     dnfNote: "DNF — Não concluiu | DNS — Não largou | DNC — Não contabilizado",
     unofficialNote: "Tempos do relógio (Strava); resultado oficial pendente",
-    annualDist: "Distância Anual", ftpTitle: "Evolução do FTP", ftpSub: "potência no limiar funcional ao longo do tempo", ftpTitle: "Evolução do FTP", ftpSub: "potência de limiar funcional ao longo do tempo", sectionNotable: "DESTAQUES", sectionStats: "Estatísticas", sectionGeo: "GEOGRAFIA", sectionProg: "PROGRESSÃO",
+    annualDist: "Distância Anual", ftpTitle: "Evolução do FTP", ftpSub: "potência no limiar funcional ao longo do tempo", ftpTitle: "Evolução do FTP", ftpSub: "potência de limiar funcional ao longo do tempo", sectionNotable: "DESTAQUES", sectionStats: "Os Números", sectionGeo: "O MUNDO", sectionProg: "O CAMINHO",
     statsSubtitle: (tab) => tab==="all"?"Geral":tab==="run"?"Corrida":tab==="ride"?"Pedais":"Natação",
   },
 };
@@ -164,15 +164,15 @@ const safe = (d, fb = []) => Array.isArray(d) ? d : fb;
 
 /* ─── COLORS ─── */
 const C = {
-  bg: "#EDE8DC",
-  surface: "#E5E0D4",
-  card: "#DDD8CC",
-  border: "#C8C2B4",
-  ink: "#1A1A18",
-  dim: "#3A3A36",
-  muted: "#6B6860",
-  faint: "#9A9488",
-  green: "#4A7A5A",
+  bg: "#F2EDE3",      // washi paper
+  surface: "#EAE3D6",
+  card: "#E2D9C8",
+  border: "#D8D0C0",
+  ink: "#1B1A17",     // sumi ink
+  dim: "#3A3732",
+  muted: "#5E5A52",
+  faint: "#857F73",
+  green: "#B3261E",   // accent: hanko red (key kept for existing references)
   greenMid: "#5C7A45",
   greenLight: "#5C7A45",
   run: "#5C7A45",
@@ -183,9 +183,9 @@ const C = {
 
 /* ─── FONTS ─── */
 const F = {
-  heading: "'Syne', sans-serif",
-  body: "'Manrope', sans-serif",
-  mono: "'JetBrains Mono', monospace",
+  heading: "'Shippori Mincho', serif",
+  body: "'Inter', sans-serif",
+  mono: "'IBM Plex Mono', monospace",
 };
 
 /* ─── POLYLINE DECODER ─── */
@@ -306,8 +306,9 @@ const Label = ({ children, color }) => (
   </div>
 );
 
+const KANJI_NUM = ["〇","一","二","三","四","五","六","七","八","九","十"];
 const SectionNum = ({ n }) => (
-  <div style={{ fontFamily: F.mono, fontSize: "0.6rem", color: C.muted, marginBottom: "0.5rem" }}>0{n}</div>
+  <div aria-hidden="true" style={{ fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 700, lineHeight: 1, color: C.green, marginBottom: "0.75rem" }}>{KANJI_NUM[n] ?? n}</div>
 );
 
 const SportTab = ({ label, active, onClick, color }) => (
@@ -494,7 +495,7 @@ function NotableSection({
               ))}
               {RACES.map((r,i)=>{
                 const dnx=r.s!=="fin"; const bg=i%2===0?C.bg:C.surface;
-                const fc=r.s==="dnf"?"#c04040":r.s==="dns"?"#888":r.s==="dnc"?"#7050b0":C.green;
+                const fc=r.s==="dnf"?"#c04040":r.s==="dns"?"#888":r.s==="dnc"?"#7050b0":C.ink;
                 return [
                   <div key={"n"+i} style={{background:bg,padding:"0.45rem 0.5rem",fontFamily:F.mono,fontSize:"0.82rem",color:C.ink,opacity:dnx?"0.5":"1",display:"flex",alignItems:"center",gap:"0.4rem"}}>
                     {r.race}{r.full&&<span style={{fontFamily:F.mono,fontSize:"0.45rem",letterSpacing:"0.08em",background:C.ink,color:C.bg,padding:"0.1rem 0.3rem",borderRadius:2,fontWeight:700,flexShrink:0}}>140.6</span>}{!r.official&&<span title={T[lang].unofficialNote} style={{fontFamily:F.mono,fontSize:"0.7rem",color:C.faint}}>*</span>}{r.pr&&<span style={{fontFamily:F.mono,fontSize:"0.45rem",letterSpacing:"0.08em",background:r.pr===1?"#D4AF37":r.pr===2?"#A8A9AD":"#CD7F32",color:"#fff",padding:"0.1rem 0.3rem",borderRadius:2,fontWeight:700,flexShrink:0}}>{r.pr===1?"PR #1":r.pr===2?"PR #2":"PR #3"}</span>}
@@ -1778,10 +1779,10 @@ function ProgressionSection() {
     if(mins < 0) return 'transparent';
     if(mins === 0) return C.border;
     const m = maxMins || 150;
-    if(mins < m * 0.25) return '#c6dfc9';
-    if(mins < m * 0.5) return '#8cbf92';
-    if(mins < m * 0.75) return '#4a9a5c';
-    return C.green;
+    if(mins < m * 0.25) return '#D9CFBC';
+    if(mins < m * 0.5) return '#A79F90';
+    if(mins < m * 0.75) return '#6B655B';
+    return C.ink;
   };
 
   // Global max for All time view
@@ -1890,7 +1891,7 @@ function ProgressionSection() {
                 </div>
                 <div style={{ display:"flex", alignItems:"center", gap:4, fontFamily:F.mono, fontSize:"0.52rem", color:C.faint }}>
                   <span>Less</span>
-                  {[C.border,'#c6dfc9','#8cbf92','#4a9a5c',C.green].map((c,i)=>(
+                  {[C.border,'#D9CFBC','#A79F90','#6B655B',C.ink].map((c,i)=>(
                     <div key={i} style={{ width:13, height:13, borderRadius:2, background:c }} />
                   ))}
                   <span>More</span>
@@ -2030,7 +2031,7 @@ export default function App() {
 
         {/* HERO */}
         <section style={{ padding: "5rem 0 3rem", textAlign: "center" }}>
-          <h1 style={{ fontFamily: F.heading, fontSize: "clamp(5rem,15vw,10rem)", fontWeight: 800, color: C.green, lineHeight: 1, letterSpacing: "0", margin: "0 0 1rem" }}>
+          <h1 style={{ fontFamily: F.heading, fontSize: "clamp(5rem,15vw,10rem)", fontWeight: 800, color: C.ink, lineHeight: 1, letterSpacing: "0", margin: "0 0 1rem" }}>
             修行
           </h1>
           <div style={{ fontFamily: F.body, fontSize: "0.9rem", color: C.muted, lineHeight: 1.8, marginBottom: "2.5rem", maxWidth: "520px", margin: "0 auto 2.5rem", textAlign: "center", fontStyle: "italic" }}>
@@ -2062,7 +2063,8 @@ export default function App() {
         <section id="about" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
           <Divider />
           <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-            <h2 style={{ fontFamily: F.heading, fontSize: "1.1rem", fontWeight: 700, letterSpacing: "0.2em", color: C.green, margin: 0 }}>{T[lang].forewordTitle}</h2>
+            <div aria-hidden="true" style={{ fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 700, lineHeight: 1, color: C.green, marginBottom: "0.75rem" }}>一</div>
+            <h2 style={{ fontFamily: F.heading, fontSize: "1.1rem", fontWeight: 700, letterSpacing: "0.2em", color: C.ink, margin: 0 }}>{T[lang].forewordTitle}</h2>
           </div>
           <div style={{ maxWidth: 480, margin: "0 auto" }}>
             {T[lang].foreword.slice(0,3).map((p, i) => (
