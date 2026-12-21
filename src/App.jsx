@@ -89,6 +89,7 @@ const T = {
     daysWord: "days",
     translateCountry: (c) => c,
     dnfNote: "DNF — Did not finish | DNS — Did not start | DNC — Did not count",
+    unofficialNote: "Watch times from Strava; official results pending",
     annualDist: "Annual Distance", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", ftpTitle: "FTP Evolution", ftpSub: "functional threshold power over time", sectionNotable: "NOTABLE", sectionStats: "Statistics", sectionGeo: "GEOGRAPHY", sectionProg: "PROGRESSION",
     statsSubtitle: (tab) => `${tab.charAt(0).toUpperCase()+tab.slice(1)}`,
   },
@@ -149,6 +150,7 @@ const T = {
     daysWord: "dias",
     translateCountry: (c) => ({ "Brazil":"Brasil","Portugal":"Portugal","United States":"Estados Unidos","Argentina":"Argentina","Uruguay":"Uruguai","Chile":"Chile","Colombia":"Colômbia","Peru":"Peru","France":"França","Spain":"Espanha","Italy":"Itália","Germany":"Alemanha","United Kingdom":"Reino Unido","Japan":"Japão","Mexico":"México","Panama":"Panamá","Australia":"Austrália","Netherlands":"Holanda","Switzerland":"Suíça","Austria":"Áustria","Belgium":"Bélgica","Sweden":"Suécia","Norway":"Noruega","Denmark":"Dinamarca","Finland":"Finlândia","Ireland":"Irlanda","Greece":"Grécia","Croatia":"Croácia","Czech Republic":"República Checa","Poland":"Polônia","Hungary":"Hungria","Romania":"Romênia","South Africa":"África do Sul","New Zealand":"Nova Zelândia","Canada":"Canadá","Singapore":"Singapura","Thailand":"Tailândia" })[c] || c,
     dnfNote: "DNF — Não concluiu | DNS — Não largou | DNC — Não contabilizado",
+    unofficialNote: "Tempos do relógio (Strava); resultado oficial pendente",
     annualDist: "Distância Anual", ftpTitle: "Evolução do FTP", ftpSub: "potência no limiar funcional ao longo do tempo", ftpTitle: "Evolução do FTP", ftpSub: "potência de limiar funcional ao longo do tempo", sectionNotable: "DESTAQUES", sectionStats: "Estatísticas", sectionGeo: "GEOGRAFIA", sectionProg: "PROGRESSÃO",
     statsSubtitle: (tab) => tab==="all"?"Geral":tab==="run"?"Corrida":tab==="ride"?"Pedais":"Natação",
   },
@@ -438,26 +440,25 @@ function NotableSection({
     elev: unitSystem==="imperial"?`${Math.round((r.total_elevation_gain||0)*3.28084)} ft`:`${Math.round(r.total_elevation_gain||0)} m`,
     name: r.name,
   }));
-  const RACES = [
-    {race:"IM70.3 Cascais",date:"Oct '22",swim:"0:30:39",bike:"2:33:46",run:"1:35:13",finish:"4:48:04",s:"fin"},
-    {race:"IM70.3 Florianópolis",date:"Apr '23",swim:"0:31:25",bike:"2:25:23",run:"1:36:15",finish:"4:39:27",s:"fin"},
-    {race:"Challenge Geraardsbergen",date:"Jun '23",swim:"0:34:50",bike:"1:01:37",run:"—",finish:"DNF",s:"dnf"},
-    {race:"IM70.3 Rio de Janeiro",date:"Jul '23",swim:"0:34:36",bike:"2:31:53",run:"1:40:41",finish:"4:55:39",s:"fin"},
-    {race:"IM70.3 São Paulo",date:"Sep '23",swim:"0:32:15",bike:"2:24:13",run:"1:38:20",finish:"4:42:56",s:"fin"},
-    {race:"IM70.3 Cascais",date:"Oct '23",swim:"0:28:29",bike:"2:32:53",run:"1:25:14",finish:"4:34:03",s:"fin"},
-    {race:"IM70.3 Panama City",date:"Feb '24",swim:"0:23:27",bike:"2:26:08",run:"1:49:40",finish:"4:46:08",s:"fin"},
-    {race:"IM70.3 Eagleman",date:"Jun '24",swim:"0:36:29",bike:"2:27:10",run:"1:42:01",finish:"4:52:26",s:"fin"},
-    {race:"IM70.3 São Paulo",date:"Sep '24",swim:"—",bike:"—",run:"—",finish:"DNS",s:"dns"},
-    {race:"IM70.3 Cascais",date:"Oct '24",swim:"0:31:06",bike:"2:24:08",run:"1:28:34",finish:"4:30:59",s:"fin"},
-    {race:"Challenge Florianópolis",date:"Nov '24",swim:"0:28:13",bike:"2:18:59",run:"1:26:56",finish:"4:21:47",s:"fin",pr:2},
-    {race:"IM70.3 Punta del Este",date:"Mar '25",swim:"0:24:30",bike:"1:19:19",run:"—",finish:"DNF",s:"dnf"},
-    {race:"IM70.3 Brasília",date:"Apr '25",swim:"0:28:28",bike:"2:16:45",run:"1:38:18",finish:"4:28:00",s:"fin",pr:3},
-    {race:"Challenge Samorin",date:"May '25",swim:"0:10:48",bike:"2:27:18",run:"1:26:20",finish:"DNC",s:"dnc"},
-    {race:"IM70.3 Marbella World Championship",date:"Nov '25",swim:"0:30:30",bike:"2:46:13",run:"1:26:48",finish:"4:52:24",s:"fin"},
-    {race:"Challenge Florianópolis",date:"Nov '25",swim:"0:27:45",bike:"2:18:45",run:"1:41:10",finish:"4:32:46",s:"fin"},
-    {race:"IM70.3 Curitiba",date:"Mar '26",swim:"0:27:49",bike:"2:42:58",run:"1:33:08",finish:"4:48:41",s:"fin"},
-    {race:"IM70.3 Brasília",date:"Apr '26",swim:"0:27:57",bike:"2:14:26",run:"1:30:46",finish:"4:18:09",s:"fin",pr:1},
-  ];
+  const [races, setRaces] = useState([]);
+  useEffect(() => {
+    q("races?select=*&order=race_date.asc").then(d => setRaces(safe(d)));
+  }, []);
+  const fmtRace = t => { if (t==null) return "—"; const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),x=t%60; return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
+  const raceYY = d => { const dt=new Date(d+"T12:00:00"); return `${dt.toLocaleDateString("en-US",{month:"short"})} '${String(dt.getFullYear()).slice(2)}`; };
+  const raceShort = (n,d) => `${n.replace(/^(IM70\.3|IM|Ironman|Challenge)\s+/i,"").split(" ")[0]} '${d.slice(2,4)}`;
+  const finishedHalf = races.filter(r => r.status==="fin" && r.distance==="70.3");
+  const podium = [...finishedHalf].filter(r=>r.finish).sort((a,b)=>a.finish-b.finish).slice(0,3);
+  const bestOf = k => finishedHalf.filter(r=>r[k]).reduce((b,r)=>!b||r[k]<b[k]?r:b, null);
+  const RACES = races.map(r => ({
+    race: r.name, date: raceYY(r.race_date), full: r.distance==="140.6", official: r.official,
+    swim: fmtRace(r.swim), bike: fmtRace(r.bike), run: fmtRace(r.run),
+    finish: r.status==="fin" ? fmtRace(r.finish) : r.status.toUpperCase(), s: r.status,
+    pr: podium.indexOf(r)>=0 ? podium.indexOf(r)+1 : undefined,
+  }));
+  const PR_TILES = [{l:"SWIM",k:"swim",c:C.swim},{l:"BIKE",k:"bike",c:C.ride},{l:"RUN",k:"run",c:C.run},{l:"FINISH",k:"finish",c:C.ink}]
+    .map(t => { const b=bestOf(t.k); return {l:t.l, c:t.c, v:b?fmtRace(b[t.k]):"—", sub:b?raceShort(b.name,b.race_date):""}; });
+  const raceCounts = { n:races.length, fin:races.filter(r=>r.status==="fin").length, dnf:races.filter(r=>r.status==="dnf").length, dns:races.filter(r=>r.status==="dns").length, dnc:races.filter(r=>r.status==="dnc").length };
   return (
     <section id="notable" style={{ scrollMarginTop:50, paddingBottom:"4rem" }}>
       <Divider />
@@ -475,7 +476,7 @@ function NotableSection({
         <div>
           <div style={{ fontFamily:F.mono, fontSize:"0.48rem", letterSpacing:"0.12em", color:C.muted, marginBottom:"0.75rem" }}>{T[lang].personalRecords}</div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:"1px", background:C.border, border:"1px solid "+C.border, marginBottom:"1.5rem" }}>
-            {[{l:"SWIM",v:"0:23:27",sub:"Panama '24",c:C.swim},{l:"BIKE",v:"2:14:26",sub:"Brasília '26",c:C.ride},{l:"RUN",v:"1:25:14",sub:"Cascais '23",c:C.run},{l:"FINISH",v:"4:18:09",sub:"Brasília '26",c:C.ink}].map((pr,i)=>(
+            {PR_TILES.map((pr,i)=>(
               <div key={i} style={{ background:C.bg, padding:"0.65rem 0.75rem" }}>
                 <div style={{ fontFamily:F.mono, fontSize:"0.45rem", letterSpacing:"0.1em", color:C.faint, marginBottom:"0.2rem" }}>{pr.l}</div>
                 <div style={{ fontFamily:F.mono, fontSize:"0.82rem", fontWeight:700, color:pr.c }}>{pr.v}</div>
@@ -483,7 +484,7 @@ function NotableSection({
               </div>
             ))}
           </div>
-          <div style={{ fontFamily:F.mono, fontSize:"0.48rem", letterSpacing:"0.12em", color:C.muted, marginBottom:"0.75rem" }}>{T[lang].raceHistoryLabel(18,15,2,1,1)}</div>
+          <div style={{ fontFamily:F.mono, fontSize:"0.48rem", letterSpacing:"0.12em", color:C.muted, marginBottom:"0.75rem" }}>{T[lang].raceHistoryLabel(raceCounts.n,raceCounts.fin,raceCounts.dnf,raceCounts.dns,raceCounts.dnc)}</div>
           <div className="m-race-scroll" style={{ overflowX:"auto" }}>
             <div className="m-race-table" style={{ display:"grid", gridTemplateColumns:"1.5fr 90px 80px 80px 80px 90px", gap:"1px", background:C.border, border:"1px solid "+C.border, minWidth:"520px" }}>
               {T[lang].raceHeaders.map((h,i)=>(
@@ -494,7 +495,7 @@ function NotableSection({
                 const fc=r.s==="dnf"?"#c04040":r.s==="dns"?"#888":r.s==="dnc"?"#7050b0":C.green;
                 return [
                   <div key={"n"+i} style={{background:bg,padding:"0.45rem 0.5rem",fontFamily:F.mono,fontSize:"0.82rem",color:C.ink,opacity:dnx?"0.5":"1",display:"flex",alignItems:"center",gap:"0.4rem"}}>
-                    {r.race}{r.pr&&<span style={{fontFamily:F.mono,fontSize:"0.45rem",letterSpacing:"0.08em",background:r.pr===1?"#D4AF37":r.pr===2?"#A8A9AD":"#CD7F32",color:"#fff",padding:"0.1rem 0.3rem",borderRadius:2,fontWeight:700,flexShrink:0}}>{r.pr===1?"PR #1":r.pr===2?"PR #2":"PR #3"}</span>}
+                    {r.race}{r.full&&<span style={{fontFamily:F.mono,fontSize:"0.45rem",letterSpacing:"0.08em",background:C.ink,color:C.bg,padding:"0.1rem 0.3rem",borderRadius:2,fontWeight:700,flexShrink:0}}>140.6</span>}{!r.official&&<span title={T[lang].unofficialNote} style={{fontFamily:F.mono,fontSize:"0.7rem",color:C.faint}}>*</span>}{r.pr&&<span style={{fontFamily:F.mono,fontSize:"0.45rem",letterSpacing:"0.08em",background:r.pr===1?"#D4AF37":r.pr===2?"#A8A9AD":"#CD7F32",color:"#fff",padding:"0.1rem 0.3rem",borderRadius:2,fontWeight:700,flexShrink:0}}>{r.pr===1?"PR #1":r.pr===2?"PR #2":"PR #3"}</span>}
                   </div>,
                   <div key={"d"+i} style={{background:bg,padding:"0.45rem 0.5rem",fontFamily:F.mono,fontSize:"0.82rem",color:C.muted,textAlign:"center",opacity:dnx?"0.5":"1"}}>{r.date}</div>,
                   <div key={"s"+i} style={{background:bg,padding:"0.45rem 0.5rem",fontFamily:F.mono,fontSize:"0.82rem",color:C.swim,textAlign:"center",opacity:dnx?"0.5":"1"}}>{r.swim}</div>,
@@ -505,7 +506,7 @@ function NotableSection({
               })}
             </div>
           </div>
-          <div style={{ fontFamily:F.mono, fontSize:"0.48rem", color:C.faint, marginTop:"0.75rem", letterSpacing:"0.05em" }}>DNF — Did not finish | DNS — Did not start | DNC — Did not count</div>
+          <div style={{ fontFamily:F.mono, fontSize:"0.48rem", color:C.faint, marginTop:"0.75rem", letterSpacing:"0.05em" }}>{T[lang].dnfNote}{RACES.some(r=>!r.official)&&<><br/>* {T[lang].unofficialNote}</>}</div>
         </div>
       ) : (
         <>
