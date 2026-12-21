@@ -41,7 +41,7 @@ const T = {
     fullDays: (n) => `${n} full days`,
     everests: (n) => `${n} Everests base camp to summit`,
     restDaysIn: (n, y) => `${n} rest days in ${y}`,
-    forewordTitle: "FOREWORD",
+    forewordTitle: "ORIGIN",
     foreword: [
       "Like many, endurance sports entered my life when I hit rock bottom. I was depressed, drinking, partying, and had just walked away from the most toxic relationship I had ever been in. What started as a personal challenge quickly became a lifestyle — one that has reshaped my life, inside and out.",
       "Triathlon brought discipline, self-discovery, self-respect, and a clear mind. It gave me consistency, and an unshakable, insatiable desire to evolve — in sport and in life.",
@@ -56,9 +56,9 @@ const T = {
     personalBests: "PERSONAL BESTS", longest: "LONGEST", elevationGain: "ELEVATION GAIN",
     fastestRun: "fastest times across standard running distances",
     fastestRide: "fastest times across standard ride distances",
-    statsTitle: "measured, not guessed.",
+    statsTitle: "every rep, accounted for.",
     actByDay: "Activity by Time of Day", peakTime: "peak: early morning",
-    avgDistByDay: "Avg Distance by Day", consistencySub: "consistency, they call it",
+    avgDistByDay: "Avg Distance by Day", consistencySub: "no day is a day off from the path",
     distDist: "Distance Distribution", distDistSub: "activity counts by distance",
     allTimeActs: "All-time Activities", bySportType: "by sport type",
     activityStreaks: "Activity Streaks", consecutiveDays: "consecutive days",
@@ -74,12 +74,13 @@ const T = {
     gpsActivities: "GPS ACTIVITIES", uniqueLocations: "UNIQUE LOCATIONS",
     countries: "COUNTRIES", continents: "CONTINENTS",
     locationCount: (n) => `${n} ${n===1?"location":"locations"}`,
-    recentTitle: "RECENT ACTIVITIES", recentSub: "stalk me if you must.",
+    recentTitle: "RECENT ACTIVITIES", recentSub: "the latest pages of the practice.",
     showAll: (n) => `SHOW ALL ${n} ACTIVITIES`,
     totalTime: "Total Time", totalDistance: "Total Distance", timeBreakdown: "Time Breakdown",
     dataFooter: "Data synced live from Strava. Not affiliated with Strava, Inc.",
     followStrava: "Follow me on Strava",
     builtBy: "Built by Bruno Silva © 2026",
+    inspiredBy: "Inspired by",
     viewOnStrava: "VIEW ON STRAVA →",
     distanceLabel: "DISTANCE", timeLabel: "TIME", avgPace: "AVG PACE", avgSpeed: "AVG SPEED",
     elevationLabel: "ELEVATION", avgHr: "AVG HR (BPM)", dateLabel: "DATE",
@@ -101,7 +102,7 @@ const T = {
     fullDays: (n) => `${n} dias completos`,
     everests: (n) => `${n} Everests até o campo base`,
     restDaysIn: (n, y) => `${n} dias de descanso em ${y}`,
-    forewordTitle: "APRESENTAÇÃO",
+    forewordTitle: "ORIGEM",
     foreword: [
       "Como muitos, os esportes de endurance entraram na minha vida quando eu cheguei ao fundo do poço. Eu estava deprimido, bebendo, vivendo de festa, e tinha acabado de sair do relacionamento mais tóxico que já vivi. O que começou como um desafio pessoal rapidamente se transformou em um estilo de vida — um que mudou a minha vida por dentro e por fora.",
       "O triathlon me trouxe disciplina, autoconhecimento, autoestima e clareza mental. Me deu consistência e um desejo inabalável e insaciável, de evoluir — no esporte e na vida.",
@@ -116,9 +117,9 @@ const T = {
     personalBests: "RECORDES PESSOAIS", longest: "MAIS LONGO", elevationGain: "GANHO DE ALTITUDE",
     fastestRun: "tempos mais rápidos nas distâncias padrão de corrida",
     fastestRide: "tempos mais rápidos nas distâncias padrão de ciclismo",
-    statsTitle: "medido, não estimado.",
+    statsTitle: "cada repetição, registrada.",
     actByDay: "Atividade por Hora do Dia", peakTime: "pico: manhã cedo",
-    avgDistByDay: "Distância Média por Dia", consistencySub: "consistência, dizem eles",
+    avgDistByDay: "Distância Média por Dia", consistencySub: "nenhum dia fica fora do caminho",
     distDist: "Distribuição de Distâncias", distDistSub: "contagem de atividades por distância",
     allTimeActs: "Atividades no Total", bySportType: "por modalidade",
     activityStreaks: "Sequências de Atividades", consecutiveDays: "dias consecutivos",
@@ -134,12 +135,13 @@ const T = {
     gpsActivities: "ATIVIDADES GPS", uniqueLocations: "LOCAIS ÚNICOS",
     countries: "PAÍSES", continents: "CONTINENTES",
     locationCount: (n) => `${n} ${n===1?"local":"locais"}`,
-    recentTitle: "ATIVIDADES RECENTES", recentSub: "me stalkeia se quiser.",
+    recentTitle: "ATIVIDADES RECENTES", recentSub: "as páginas mais recentes da prática.",
     showAll: (n) => `VER TODAS AS ${n} ATIVIDADES`,
     totalTime: "Tempo Total", totalDistance: "Distância Total", timeBreakdown: "Distribuição do Tempo",
     dataFooter: "Dados sincronizados ao vivo do Strava. Não afiliado à Strava, Inc.",
     followStrava: "Siga-me no Strava",
     builtBy: "Desenvolvido por Bruno Silva © 2026",
+    inspiredBy: "Inspirado em",
     viewOnStrava: "VER NO STRAVA →",
     distanceLabel: "DISTÂNCIA", timeLabel: "TEMPO", avgPace: "PACE MÉDIO", avgSpeed: "VELOCIDADE MÉDIA",
     elevationLabel: "ALTITUDE", avgHr: "FC MÉDIA (BPM)", dateLabel: "DATA",
@@ -2144,7 +2146,7 @@ export default function App() {
 
         <footer style={{ borderTop: `1px solid ${C.border}`, padding: "2rem 0", fontFamily: F.mono, fontSize: "0.55rem", color: C.faint, display: "flex", justifyContent: "space-between" }}>
           <span>{T[lang].dataFooter}</span>
-          <span>{T[lang].builtBy}</span>
+          <span>{T[lang].builtBy} · {T[lang].inspiredBy} <a href="https://therealroach.co" target="_blank" rel="noopener noreferrer" style={{ color: C.faint }}>therealroach.co</a></span>
         </footer>
       </div>
 
