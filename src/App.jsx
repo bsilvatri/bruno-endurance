@@ -1962,7 +1962,7 @@ const S = {
     rest: "rest", restFor: "rest", profileNote: "bar width = time · height = effort · colour = heart rate", colDist: "DISTANCE", colTime: "TIME", colPace: "PACE", colPace100: "PACE /100M", colPower: "POWER", colSpeed: "SPEED", colElev: "ELEV. GAIN", colHr: "HEART RATE  min · avg · max", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
-    showAll: n => `+ ${n} more seasons ↓`, showLess: "show fewer ↑", best: "best",
+    best: "best", transitions: "transitions", legBest: "= best 70.3 split", best70: "70.3 BEST", noStart: "did not start", yearCount: (n, f) => `${n} start${n === 1 ? "" : "s"} · ${f} finish${f === 1 ? "" : "es"}`,
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
     ftpSince: (p, d) => `+${p}% since ${d}`, hoursLabel: "HOURS PER YEAR · SWIM / BIKE / RUN",
     swim: "swim", bike: "bike", run: "run",
@@ -1989,7 +1989,7 @@ const S = {
     rest: "descanso", restFor: "descanso", profileNote: "largura = tempo · altura = esforço · cor = frequência cardíaca", colDist: "DISTÂNCIA", colTime: "TEMPO", colPace: "PACE", colPace100: "PACE /100M", colPower: "POTÊNCIA", colSpeed: "VELOCIDADE", colElev: "GANHO ELEV.", colHr: "FREQ. CARDÍACA  mín · méd · máx", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
-    showAll: n => `+ ${n} temporadas ↓`, showLess: "mostrar menos ↑", best: "melhor",
+    best: "melhor", transitions: "transições", legBest: "= melhor parcial em 70.3", best70: "MELHOR 70.3", noStart: "não largou", yearCount: (n, f) => `${n} largada${n === 1 ? "" : "s"} · ${f} chegada${f === 1 ? "" : "s"}`,
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
     ftpSince: (p, d) => `+${p}% desde ${d}`, hoursLabel: "HORAS POR ANO · NATAÇÃO / BIKE / CORRIDA",
     swim: "natação", bike: "bike", run: "corrida",
@@ -2292,43 +2292,97 @@ function WeekSection({ lang, unitSystem }) {
 
 function SeasonsSection({ lang, races }) {
   const s = S[lang];
-  const [all, setAll] = useState(false);
-  const fmt = t => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
+  const fmt = t => { if (t == null) return "—"; t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
   const short = n => n.replace(/^(IM70\.3|Ironman 70\.3)\s+/i, "").replace(/^Challenge\s+/i, "");
   const kind = r => r.distance === "140.6" ? "140.6" : /challenge/i.test(r.name) ? "Challenge" : "70.3";
-  const halfs = races.filter(r => r.status === "fin" && r.distance !== "140.6" && r.finish);
-  const bestId = halfs.length ? halfs.reduce((a, b) => (b.finish < a.finish ? b : a)).race_date : null;
+  const COL = { swim: C.swim, t: "#CFC6B5", bike: "#B3261E", run: C.run };
+  const fin = r => r.status === "fin" && r.finish;
+  // per-class scale so bar length compares races of the same distance
+  const maxOf = d => Math.max(1, ...races.filter(r => r.distance === d).map(r => r.finish || ((r.swim || 0) + (r.t1 || 0) + (r.bike || 0) + (r.t2 || 0) + (r.run || 0))));
+  const scale = { "70.3": maxOf("70.3"), "140.6": maxOf("140.6") };
+  const halfs = races.filter(r => fin(r) && r.distance === "70.3");
+  const bestBy = k => { const c = halfs.filter(r => r[k]); return c.length ? c.reduce((a, b) => (b[k] < a[k] ? b : a)).race_date : null; };
+  const best = { finish: bestBy("finish"), swim: bestBy("swim"), bike: bestBy("bike"), run: bestBy("run") };
+  const legs = r => {
+    const out = [{ k: "swim", v: r.swim }];
+    const tKnown = r.t1 != null || r.t2 != null;
+    if (r.t1 != null) out.push({ k: "t", v: r.t1 });
+    out.push({ k: "bike", v: r.bike });
+    if (r.t2 != null) out.push({ k: "t", v: r.t2 });
+    out.push({ k: "run", v: r.run });
+    if (!tKnown && fin(r)) { const rest = r.finish - (r.swim || 0) - (r.bike || 0) - (r.run || 0); if (rest > 0) out.splice(1, 0, { k: "t", v: rest, merged: true }); }
+    return out.filter(l => l.v);
+  };
   const years = [...new Set(races.map(r => r.race_date.slice(0, 4)))].sort().reverse();
-  const shown = all ? years : years.slice(0, 2);
+  const mono = { fontFamily: F.mono };
   return (
     <Band id="seasons">
       <Kicker>{s.seasonsKicker}</Kicker>
-      <BigTitle>{s.seasonsTitle}</BigTitle>
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
-        {shown.map((y, yi) => (
-          <div key={y} className="m-season" style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
-            <div style={{ flex: "0 0 110px", fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 800, lineHeight: 1, color: yi === 0 ? C.ink : C.faint }}>{y}</div>
-            <div className="m-season-grid" style={{ flex: "1 1 560px", display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: "0.75rem" }}>
-              {races.filter(r => r.race_date.startsWith(y)).map(r => {
-                const fin = r.status === "fin";
-                const best = r.race_date === bestId;
-                const mon = new Date(r.race_date + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { month: "short" }).replace(".", "");
-                return (
-                  <div key={r.race_date} style={{ borderTop: `3px ${fin ? "solid" : "dashed"} ${best ? C.green : fin ? C.ink : C.faint}`, paddingTop: "0.6rem" }}>
-                    <div style={{ fontSize: "0.78rem", fontWeight: 600, color: fin ? C.ink : C.muted }}>{r.distance === "140.6" ? r.name : short(r.name)}{!r.official && <span title={T[lang].unofficialNote} style={{ color: C.faint }}> *</span>}</div>
-                    <div style={{ fontFamily: F.mono, fontSize: "1.1rem", marginTop: "0.2rem", color: best ? C.green : fin ? C.ink : C.muted }}>{fin ? fmt(r.finish) : r.status.toUpperCase()}</div>
-                    <div style={{ fontSize: "0.66rem", color: C.muted }}>{kind(r)} · {mon}{best ? ` · ${s.best}` : ""}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+      <BigTitle mb="1rem">{s.seasonsTitle}</BigTitle>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", ...mono, fontSize: "0.6rem", color: C.muted, marginBottom: "2.5rem" }}>
+        {[["swim", s.swim], ["bike", s.bike], ["run", s.run], ["t", s.transitions]].map(([k, l]) => (
+          <span key={k}><span style={{ display: "inline-block", width: 10, height: 10, background: COL[k], marginRight: 6, verticalAlign: -1 }} />{l}</span>
         ))}
-        {years.length > 2 && (
-          <button onClick={() => setAll(a => !a)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: F.mono, fontSize: "0.7rem", color: C.muted }}>
-            {all ? s.showLess : s.showAll(years.length - 2)}
-          </button>
-        )}
+        <span><span style={{ color: C.green, fontWeight: 600 }}>PR</span> {s.legBest}</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
+        {years.map(y => {
+          const list = races.filter(r => r.race_date.startsWith(y));
+          const done = list.filter(fin).length;
+          return (
+            <div key={y} className="m-season" style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
+              <div style={{ flex: "0 0 110px" }}>
+                <div style={{ fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 800, lineHeight: 1 }}>{y}</div>
+                <div style={{ ...mono, fontSize: "0.6rem", color: C.muted, marginTop: "0.5rem" }}>{s.yearCount(list.length, done)}</div>
+              </div>
+              <div style={{ flex: "1 1 600px", minWidth: 0, display: "flex", flexDirection: "column" }}>
+                {list.map(r => {
+                  const ok = fin(r);
+                  const ls = legs(r);
+                  const total = ls.reduce((t, l) => t + l.v, 0);
+                  const pct = (total / scale[r.distance === "140.6" ? "140.6" : "70.3"]) * 100;
+                  const mon = new Date(r.race_date + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { month: "short", day: "numeric" }).replace(".", "");
+                  const isBest = r.race_date === best.finish;
+                  return (
+                    <div key={r.race_date} className="m-race-row" style={{ display: "grid", gridTemplateColumns: "190px 1fr 86px", gap: "1.25rem", alignItems: "center", padding: "0.9rem 0", borderTop: `1px solid ${C.border}` }}>
+                      <div>
+                        <div style={{ fontSize: "0.85rem", fontWeight: 600, color: ok ? C.ink : C.muted }}>
+                          {r.distance === "140.6" ? r.name : short(r.name)}{!r.official && <span title={T[lang].unofficialNote} style={{ color: C.faint }}> *</span>}
+                        </div>
+                        <div style={{ ...mono, fontSize: "0.58rem", color: C.muted, marginTop: 3 }}>
+                          {mon} · {kind(r)}
+                        </div>
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        {ls.length ? (
+                          <>
+                            <div style={{ display: "flex", width: `${Math.max(pct, 8)}%`, height: 14 }}>
+                              {ls.map((l, i) => <div key={i} title={`${l.k === "t" ? s.transitions : s[l.k]} ${fmt(l.v)}`} style={{ flex: `${l.v} 0 0`, background: COL[l.k], marginRight: i < ls.length - 1 ? 1 : 0 }} />)}
+                              {!ok && <div style={{ flex: `${Math.max(scale["70.3"] * 0.08, 600)} 0 0`, border: `1px dashed ${C.faint}`, borderLeft: "none", boxSizing: "border-box" }} />}
+                            </div>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 1rem", ...mono, fontSize: "0.62rem", color: C.dim, marginTop: "0.45rem" }}>
+                              {ls.filter(l => l.k !== "t").map(l => (
+                                <span key={l.k}>
+                                  <span style={{ color: COL[l.k] }}>{l.k === "swim" ? "S" : l.k === "bike" ? "B" : "R"}</span> {fmt(l.v)}
+                                  {best[l.k] === r.race_date && <span style={{ color: C.green, fontWeight: 600 }}> PR</span>}
+                                </span>
+                              ))}
+                              {ls.some(l => l.k === "t") && <span style={{ color: C.faint }}>T {fmt(ls.filter(l => l.k === "t").reduce((t, l) => t + l.v, 0))}</span>}
+                            </div>
+                          </>
+                        ) : <div style={{ ...mono, fontSize: "0.62rem", color: C.faint }}>{s.noStart}</div>}
+                      </div>
+                      <div style={{ textAlign: "right" }}>
+                        <div style={{ ...mono, fontSize: "1.05rem", color: isBest ? C.green : ok ? C.ink : C.muted, fontWeight: isBest ? 600 : 400 }}>{ok ? fmt(r.finish) : r.status.toUpperCase()}</div>
+                        {isBest && <div style={{ ...mono, fontSize: "0.55rem", color: C.green, marginTop: 2 }}>{s.best70}</div>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
         <div style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].dnfNote}{races.some(r => !r.official) && <><br />* {T[lang].unofficialNote}</>}</div>
       </div>
     </Band>
