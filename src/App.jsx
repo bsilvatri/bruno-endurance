@@ -2896,9 +2896,13 @@ export default function App() {
         </section>
 
         {/* STRAVA CTA */}
-        <div style={{ display:"flex", justifyContent:"center", padding:"2rem 0 1rem" }}>
+        <div style={{ display:"flex", justifyContent:"center", flexWrap:"wrap", gap:"0.75rem", padding:"2rem 0 1rem" }}>
           <a href="https://www.strava.com/athletes/49295798" target="_blank" rel="noopener noreferrer" style={{ fontFamily:F.mono, fontSize:"0.7rem", letterSpacing:"0.15em", textTransform:"uppercase", color:"#fc4c02", textDecoration:"none", padding:"0.75rem 1.5rem", border:"1.5px solid #fc4c02", borderRadius:4, transition:"all 0.15s", display:"inline-block" }} onMouseEnter={e => { e.currentTarget.style.background = "#fc4c02"; e.currentTarget.style.color = "#fff"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#fc4c02"; }}>
             {T[lang].followStrava} →
+          </a>
+          <a href="https://www.instagram.com/bsilvatri" target="_blank" rel="noopener noreferrer" style={{ fontFamily:F.mono, fontSize:"0.7rem", letterSpacing:"0.15em", textTransform:"uppercase", color:C.ink, textDecoration:"none", padding:"0.75rem 1.5rem", border:`1.5px solid ${C.ink}`, borderRadius:4, transition:"all 0.15s", display:"inline-flex", alignItems:"center", gap:"0.6rem" }} onMouseEnter={e => { e.currentTarget.style.background = C.ink; e.currentTarget.style.color = C.bg; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.ink; }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" /></svg>
+            @bsilvatri →
           </a>
         </div>
 
