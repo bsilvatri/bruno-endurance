@@ -2476,7 +2476,7 @@ function EngineSection({ lang, path }) {
 const BENCH = [
   { k: "ftp", unit: "W", hi: true, v: { 2022: 272, 2023: 310, 2024: 328, 2025: 346 } },
   { k: "wkg", unit: "W/kg", hi: true, v: { 2023: 4.08, 2024: 4.32, 2025: 4.55 } },
-  { k: "t2000", unit: "", hi: false, v: { 2024: 1630, 2025: 1586 } },
+  { k: "t2000", unit: "", hi: false, v: { 2024: 1630, 2025: 1586, 2026: 1570 } },
   { k: "t12", unit: "/km", hi: false, v: { 2023: 214, 2024: 204, 2025: 197 } },
 ];
 
