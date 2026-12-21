@@ -452,6 +452,6 @@
   .m-engine { grid-template-columns: 1fr !important; gap: 2.5rem !important; }
 }
 @media (max-width: 768px) {
-  .m-race-row { grid-template-columns: 1fr auto !important; row-gap: 0.6rem !important; }
+  .m-race-row { grid-template-columns: 1fr auto !important; row-gap: 0.3rem !important; }
   .m-race-row > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
 }

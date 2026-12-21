@@ -1962,7 +1962,7 @@ const S = {
     rest: "rest", restFor: "rest", profileNote: "bar width = time · height = effort · colour = heart rate", colDist: "DISTANCE", colTime: "TIME", colPace: "PACE", colPace100: "PACE /100M", colPower: "POWER", colSpeed: "SPEED", colElev: "ELEV. GAIN", colHr: "HEART RATE  min · avg · max", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
-    best: "best", transitions: "transitions", legBest: "= best 70.3 split", best70: "70.3 BEST", noStart: "did not start", yearCount: (n, f) => `${n} start${n === 1 ? "" : "s"} · ${f} finish${f === 1 ? "" : "es"}`,
+    best: "best", transitions: "transitions", legBest: "= best 70.3 split", best70: "70.3 BEST", noStart: "did not start", splitHint: "hover or tap a race for its splits", yearCount: (n, f) => `${n} start${n === 1 ? "" : "s"} · ${f} finish${f === 1 ? "" : "es"}`,
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
     ftpSince: (p, d) => `+${p}% since ${d}`, hoursLabel: "HOURS PER YEAR · SWIM / BIKE / RUN",
     swim: "swim", bike: "bike", run: "run",
@@ -1989,7 +1989,7 @@ const S = {
     rest: "descanso", restFor: "descanso", profileNote: "largura = tempo · altura = esforço · cor = frequência cardíaca", colDist: "DISTÂNCIA", colTime: "TEMPO", colPace: "PACE", colPace100: "PACE /100M", colPower: "POTÊNCIA", colSpeed: "VELOCIDADE", colElev: "GANHO ELEV.", colHr: "FREQ. CARDÍACA  mín · méd · máx", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
-    best: "melhor", transitions: "transições", legBest: "= melhor parcial em 70.3", best70: "MELHOR 70.3", noStart: "não largou", yearCount: (n, f) => `${n} largada${n === 1 ? "" : "s"} · ${f} chegada${f === 1 ? "" : "s"}`,
+    best: "melhor", transitions: "transições", legBest: "= melhor parcial em 70.3", best70: "MELHOR 70.3", noStart: "não largou", splitHint: "passe o mouse ou toque numa prova para ver as parciais", yearCount: (n, f) => `${n} largada${n === 1 ? "" : "s"} · ${f} chegada${f === 1 ? "" : "s"}`,
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
     ftpSince: (p, d) => `+${p}% desde ${d}`, hoursLabel: "HORAS POR ANO · NATAÇÃO / BIKE / CORRIDA",
     swim: "natação", bike: "bike", run: "corrida",
@@ -2315,25 +2315,27 @@ function SeasonsSection({ lang, races }) {
   };
   const years = [...new Set(races.map(r => r.race_date.slice(0, 4)))].sort().reverse();
   const mono = { fontFamily: F.mono };
+  const [hov, setHov] = useState(null);
   return (
     <Band id="seasons">
       <Kicker>{s.seasonsKicker}</Kicker>
       <BigTitle mb="1rem">{s.seasonsTitle}</BigTitle>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", ...mono, fontSize: "0.6rem", color: C.muted, marginBottom: "2.5rem" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", ...mono, fontSize: "0.6rem", color: C.muted, marginBottom: "1.75rem" }}>
         {[["swim", s.swim], ["bike", s.bike], ["run", s.run], ["t", s.transitions]].map(([k, l]) => (
           <span key={k}><span style={{ display: "inline-block", width: 10, height: 10, background: COL[k], marginRight: 6, verticalAlign: -1 }} />{l}</span>
         ))}
         <span><span style={{ color: C.green, fontWeight: 600 }}>PR</span> {s.legBest}</span>
+        <span style={{ color: C.faint }}>· {s.splitHint}</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.6rem" }}>
         {years.map(y => {
           const list = races.filter(r => r.race_date.startsWith(y));
           const done = list.filter(fin).length;
           return (
-            <div key={y} className="m-season" style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
-              <div style={{ flex: "0 0 110px" }}>
-                <div style={{ fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 800, lineHeight: 1 }}>{y}</div>
-                <div style={{ ...mono, fontSize: "0.6rem", color: C.muted, marginTop: "0.5rem" }}>{s.yearCount(list.length, done)}</div>
+            <div key={y} className="m-season" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem 1.5rem", alignItems: "flex-start" }}>
+              <div style={{ flex: "0 0 90px", paddingTop: 4 }}>
+                <div style={{ fontFamily: F.heading, fontSize: "1.6rem", fontWeight: 800, lineHeight: 1 }}>{y}</div>
+                <div style={{ ...mono, fontSize: "0.55rem", color: C.muted, marginTop: "0.35rem" }}>{s.yearCount(list.length, done)}</div>
               </div>
               <div style={{ flex: "1 1 600px", minWidth: 0, display: "flex", flexDirection: "column" }}>
                 {list.map(r => {
@@ -2343,38 +2345,41 @@ function SeasonsSection({ lang, races }) {
                   const pct = (total / scale[r.distance === "140.6" ? "140.6" : "70.3"]) * 100;
                   const mon = new Date(r.race_date + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { month: "short", day: "numeric" }).replace(".", "");
                   const isBest = r.race_date === best.finish;
+                  const on = hov === r.race_date;
+                  const tSum = ls.filter(l => l.k === "t").reduce((t, l) => t + l.v, 0);
                   return (
-                    <div key={r.race_date} className="m-race-row" style={{ display: "grid", gridTemplateColumns: "190px 1fr 86px", gap: "1.25rem", alignItems: "center", padding: "0.9rem 0", borderTop: `1px solid ${C.border}` }}>
-                      <div>
-                        <div style={{ fontSize: "0.85rem", fontWeight: 600, color: ok ? C.ink : C.muted }}>
+                    <div key={r.race_date} className="m-race-row"
+                      onMouseEnter={() => setHov(r.race_date)} onMouseLeave={() => setHov(h => (h === r.race_date ? null : h))}
+                      onClick={() => setHov(h => (h === r.race_date ? null : r.race_date))}
+                      style={{ display: "grid", gridTemplateColumns: "230px 1fr 150px", gap: "1rem", alignItems: "center", padding: "0.42rem 0.4rem", borderTop: `1px solid ${C.border}`, background: on ? C.surface : "transparent", cursor: ls.length ? "default" : "auto" }}>
+                      <div style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <span style={{ fontSize: "0.8rem", fontWeight: 600, color: ok ? C.ink : C.muted }}>
                           {r.distance === "140.6" ? r.name : short(r.name)}{!r.official && <span title={T[lang].unofficialNote} style={{ color: C.faint }}> *</span>}
-                        </div>
-                        <div style={{ ...mono, fontSize: "0.58rem", color: C.muted, marginTop: 3 }}>
-                          {mon} · {kind(r)}
-                        </div>
+                        </span>
+                        <span style={{ ...mono, fontSize: "0.55rem", color: C.muted, marginLeft: 8 }}>{mon} · {kind(r)}</span>
                       </div>
-                      <div style={{ minWidth: 0 }}>
+                      <div style={{ minWidth: 0, position: "relative" }}>
                         {ls.length ? (
-                          <>
-                            <div style={{ display: "flex", width: `${Math.max(pct, 8)}%`, height: 14 }}>
-                              {ls.map((l, i) => <div key={i} title={`${l.k === "t" ? s.transitions : s[l.k]} ${fmt(l.v)}`} style={{ flex: `${l.v} 0 0`, background: COL[l.k], marginRight: i < ls.length - 1 ? 1 : 0 }} />)}
-                              {!ok && <div style={{ flex: `${Math.max(scale["70.3"] * 0.08, 600)} 0 0`, border: `1px dashed ${C.faint}`, borderLeft: "none", boxSizing: "border-box" }} />}
-                            </div>
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem 1rem", ...mono, fontSize: "0.62rem", color: C.dim, marginTop: "0.45rem" }}>
-                              {ls.filter(l => l.k !== "t").map(l => (
-                                <span key={l.k}>
-                                  <span style={{ color: COL[l.k] }}>{l.k === "swim" ? "S" : l.k === "bike" ? "B" : "R"}</span> {fmt(l.v)}
-                                  {best[l.k] === r.race_date && <span style={{ color: C.green, fontWeight: 600 }}> PR</span>}
-                                </span>
-                              ))}
-                              {ls.some(l => l.k === "t") && <span style={{ color: C.faint }}>T {fmt(ls.filter(l => l.k === "t").reduce((t, l) => t + l.v, 0))}</span>}
-                            </div>
-                          </>
-                        ) : <div style={{ ...mono, fontSize: "0.62rem", color: C.faint }}>{s.noStart}</div>}
+                          <div style={{ display: "flex", width: `${Math.max(pct, 8)}%`, height: 10 }}>
+                            {ls.map((l, i) => <div key={i} style={{ flex: `${l.v} 0 0`, background: COL[l.k], marginRight: i < ls.length - 1 ? 1 : 0 }} />)}
+                            {!ok && <div style={{ flex: `${Math.max(scale["70.3"] * 0.08, 600)} 0 0`, border: `1px dashed ${C.faint}`, borderLeft: "none", boxSizing: "border-box" }} />}
+                          </div>
+                        ) : <div style={{ ...mono, fontSize: "0.58rem", color: C.faint }}>{s.noStart}</div>}
+                        {on && ls.length > 0 && (
+                          <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 8px)", zIndex: 5, background: C.ink, color: C.bg, ...mono, fontSize: "0.62rem", padding: "0.45rem 0.65rem", whiteSpace: "nowrap", display: "flex", gap: "0.9rem", pointerEvents: "none", boxShadow: "0 4px 14px rgba(0,0,0,0.18)" }}>
+                            {ls.filter(l => l.k !== "t").map(l => (
+                              <span key={l.k}>
+                                <span style={{ color: l.k === "swim" ? "#7FA7C9" : l.k === "bike" ? "#E0574D" : "#9DBE84" }}>{l.k === "swim" ? "S" : l.k === "bike" ? "B" : "R"}</span> {fmt(l.v)}
+                                {best[l.k] === r.race_date && <span style={{ color: "#E0574D", fontWeight: 600 }}> PR</span>}
+                              </span>
+                            ))}
+                            {tSum > 0 && <span style={{ opacity: 0.65 }}>T {fmt(tSum)}</span>}
+                          </div>
+                        )}
                       </div>
-                      <div style={{ textAlign: "right" }}>
-                        <div style={{ ...mono, fontSize: "1.05rem", color: isBest ? C.green : ok ? C.ink : C.muted, fontWeight: isBest ? 600 : 400 }}>{ok ? fmt(r.finish) : r.status.toUpperCase()}</div>
-                        {isBest && <div style={{ ...mono, fontSize: "0.55rem", color: C.green, marginTop: 2 }}>{s.best70}</div>}
+                      <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        {isBest && <span style={{ ...mono, fontSize: "0.5rem", color: C.green, marginRight: 6 }}>{s.best70}</span>}
+                        <span style={{ ...mono, fontSize: "0.85rem", color: isBest ? C.green : ok ? C.ink : C.muted, fontWeight: isBest ? 600 : 400 }}>{ok ? fmt(r.finish) : r.status.toUpperCase()}</span>
                       </div>
                     </div>
                   );
