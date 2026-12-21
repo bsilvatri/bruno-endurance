@@ -1958,8 +1958,8 @@ const S = {
       { when: "MAY 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
     ],
     weekKicker: "THIS WEEK", weekTitle: "The practice, in progress.",
-    weekSub: "Seven days at a time, session by session. Pick one for its lap-by-lap summary.",
-    rest: "rest", lapByLap: "LAP BY LAP", copy: "Copy summary", copied: "Copied ✓", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
+    weekSub: "Seven days at a time. Pick a session to see it lap by lap.",
+    rest: "rest", restFor: "rest", profileNote: "bar width = time · height = effort · colour = heart rate", colDist: "DISTANCE", colTime: "TIME", colPace: "PACE", colPace100: "PACE /100M", colPower: "POWER", colHr: "HEART RATE  min · avg · max", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
     showAll: n => `+ ${n} more seasons ↓`, showLess: "show fewer ↑", best: "best",
@@ -1985,8 +1985,8 @@ const S = {
       { when: "MAI 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
     ],
     weekKicker: "ESTA SEMANA", weekTitle: "A prática, em andamento.",
-    weekSub: "Sete dias por vez, treino a treino. Escolha um para ver o resumo volta a volta.",
-    rest: "descanso", lapByLap: "VOLTA A VOLTA", copy: "Copiar resumo", copied: "Copiado ✓", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
+    weekSub: "Sete dias por vez. Escolha um treino para vê-lo volta a volta.",
+    rest: "descanso", restFor: "descanso", profileNote: "largura = tempo · altura = esforço · cor = frequência cardíaca", colDist: "DISTÂNCIA", colTime: "TEMPO", colPace: "PACE", colPace100: "PACE /100M", colPower: "POTÊNCIA", colHr: "FREQ. CARDÍACA  mín · méd · máx", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
     showAll: n => `+ ${n} temporadas ↓`, showLess: "mostrar menos ↑", best: "melhor",
@@ -2092,35 +2092,85 @@ function sessionLines(a, s, unitSystem) {
 }
 
 const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}h${String(m).padStart(2, "0")}'${String(x).padStart(2, "0")}"` : `${m}'${String(x).padStart(2, "0")}"`; };
-const fcTxt = l => (l.avg_hr ? `FC ${l.min_hr ?? "-"}/${Math.round(l.avg_hr)}/${l.max_hr ?? "-"}` : null);
-
-// One line per lap in the format Bruno sends his coach (WhatsApp)
-function lapLines(a, laps, unitSystem) {
+// Visual lap-by-lap view for the training log
+function LapView({ a, laps, unitSystem, s }) {
   const imp = unitSystem === "imperial";
-  return laps.filter(l => !l.is_rest && l.moving_time >= 15).map(l => {
-    const parts = [];
-    if (isSwim(a.sport_type)) {
-      parts.push(l.label || `${Math.round(l.distance)}m`, mmss(l.moving_time));
-      if (l.distance > 0) parts.push(`${mmss(l.moving_time / (l.distance / 100))}/100m`);
-      const fc = fcTxt(l); if (fc) parts.push(fc);
-      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} spm`);
-    } else if (isBike(a.sport_type)) {
-      const t = l.moving_time % 60 === 0 ? `${l.moving_time / 60}'` : mmss(l.moving_time);
-      if (l.label) parts.push(l.label);
-      parts.push(t);
-      if (l.avg_watts) parts.push(`${Math.round(l.avg_watts)}W`);
-      const fc = fcTxt(l); if (fc) parts.push(fc);
-      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} rpm`);
-    } else {
-      const d = imp ? `${(l.distance / 1609.34).toFixed(2)} mi` : `${(l.distance / 1000).toFixed(2)} km`;
-      if (l.label) parts.push(l.label);
-      parts.push(d, mmss(l.moving_time));
-      if (l.distance > 0) parts.push(imp ? `${mmss(l.moving_time / (l.distance / 1609.34))}/mi` : `${mmss(l.moving_time / (l.distance / 1000))}/km`);
-      const fc = fcTxt(l); if (fc) parts.push(fc);
-      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} spm`);
-    }
-    return parts.join(" | ");
-  });
+  const work = laps.filter(l => !(l.moving_time < 15 && !l.is_rest));
+  const active = work.filter(l => !l.is_rest);
+  if (!active.length) return null;
+  const swim = isSwim(a.sport_type), bike = isBike(a.sport_type);
+  const hrs = active.filter(l => l.min_hr && l.max_hr);
+  const hrLo = hrs.length ? Math.min(...hrs.map(l => l.min_hr)) : 0, hrHi = hrs.length ? Math.max(...hrs.map(l => l.max_hr)) : 1;
+  const intensity = l => bike ? (l.avg_watts || 0) : (l.distance && l.moving_time ? l.distance / l.moving_time : 0);
+  const iMax = Math.max(...active.map(intensity), 1), iMin = Math.min(...active.map(intensity));
+  const total = work.reduce((t, l) => t + l.moving_time, 0);
+  const avgHrs = hrs.map(l => l.avg_hr);
+  const hMin = avgHrs.length ? Math.min(...avgHrs) : 0, hMax = avgHrs.length ? Math.max(...avgHrs) : 1;
+  const heat = h => { const t = hMax > hMin ? (h - hMin) / (hMax - hMin) : 0.5; return `rgba(179,38,30,${(0.15 + 0.85 * t).toFixed(2)})`; };
+  const what = l => swim ? `${Math.round(l.distance)} m` : bike ? (l.moving_time % 60 === 0 ? `${l.moving_time / 60}'` : mmss(l.moving_time)) : (imp ? `${(l.distance / 1609.34).toFixed(2)} mi` : `${(l.distance / 1000).toFixed(2)} km`);
+  const effort = l => swim ? (l.distance ? `${mmss(l.moving_time / (l.distance / 100))}/100m` : "") : bike ? (l.avg_watts ? `${Math.round(l.avg_watts)} W` : "") : (l.distance ? (imp ? `${mmss(l.moving_time / (l.distance / 1609.34))}/mi` : `${mmss(l.moving_time / (l.distance / 1000))}/km`) : "");
+  const cadUnit = bike ? "rpm" : "spm";
+  const head = { fontFamily: F.mono, fontSize: "0.55rem", letterSpacing: "0.12em", color: C.faint, fontWeight: 400, textAlign: "left", padding: "0 0.75rem 0.6rem 0" };
+  const cell = { fontFamily: F.mono, fontSize: "0.74rem", padding: "0.55rem 0.75rem 0.55rem 0", borderTop: `1px solid ${C.border}`, whiteSpace: "nowrap" };
+  let n = 0;
+  return (
+    <div>
+      {/* lap profile: width = time, height = effort, colour = heart rate */}
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 72, marginBottom: "0.4rem" }}>
+        {work.map(l => (
+          <div key={l.lap_index} title={`${what(l)} · ${mmss(l.moving_time)}${l.avg_hr ? ` · ${Math.round(l.avg_hr)} bpm` : ""}`}
+            style={{ flex: `${l.moving_time} 0 0`, minWidth: 2, height: l.is_rest ? 4 : `${22 + 78 * ((intensity(l) - iMin) / ((iMax - iMin) || 1))}%`, background: l.is_rest ? C.border : (l.avg_hr ? heat(l.avg_hr) : C.ink) }} />
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: F.mono, fontSize: "0.55rem", color: C.faint, marginBottom: "1.6rem" }}>
+        <span>0'</span><span>{s.profileNote}</span><span>{mmss(total)}</span>
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>
+            <th style={head}>#</th><th style={head}>{swim ? s.colDist : bike ? s.colTime : s.colDist}</th>
+            {!bike && <th style={head}>{s.colTime}</th>}
+            <th style={head}>{swim ? s.colPace100 : bike ? s.colPower : s.colPace}</th>
+            <th style={{ ...head, width: "38%" }}>{s.colHr}</th>
+            <th style={{ ...head, textAlign: "right", paddingRight: 0 }}>{cadUnit}</th>
+          </tr></thead>
+          <tbody>
+            {work.map(l => {
+              if (l.is_rest) return (
+                <tr key={l.lap_index}><td colSpan={6} style={{ ...cell, color: C.faint, fontSize: "0.62rem", padding: "0.3rem 0", fontStyle: "italic", fontFamily: F.body }}>{s.restFor} {mmss(l.moving_time)}</td></tr>
+              );
+              n += 1;
+              const has = l.min_hr && l.max_hr && l.avg_hr;
+              const pos = v => `${((v - hrLo) / ((hrHi - hrLo) || 1)) * 100}%`;
+              return (
+                <tr key={l.lap_index}>
+                  <td style={{ ...cell, color: C.faint, width: 28 }}>{String(n).padStart(2, "0")}</td>
+                  <td style={{ ...cell, fontWeight: 500 }}>{what(l)}</td>
+                  {!bike && <td style={cell}>{mmss(l.moving_time)}</td>}
+                  <td style={cell}>{effort(l)}</td>
+                  <td style={{ ...cell, width: "38%" }}>
+                    {has ? (
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                        <span style={{ color: C.faint, fontSize: "0.62rem", width: 22, textAlign: "right" }}>{l.min_hr}</span>
+                        <div style={{ position: "relative", flex: 1, height: 10 }}>
+                          <div style={{ position: "absolute", top: 4.5, left: 0, right: 0, height: 1, background: C.border }} />
+                          <div style={{ position: "absolute", top: 4, left: pos(l.min_hr), width: `calc(${pos(l.max_hr)} - ${pos(l.min_hr)})`, height: 2, background: C.muted }} />
+                          <div style={{ position: "absolute", top: 1, left: `calc(${pos(l.avg_hr)} - 4px)`, width: 8, height: 8, borderRadius: "50%", background: C.green }} />
+                        </div>
+                        <span style={{ color: C.faint, fontSize: "0.62rem", width: 22 }}>{l.max_hr}</span>
+                        <span style={{ fontWeight: 500, width: 26, textAlign: "right" }}>{Math.round(l.avg_hr)}</span>
+                      </div>
+                    ) : <span style={{ color: C.faint }}>—</span>}
+                  </td>
+                  <td style={{ ...cell, textAlign: "right", paddingRight: 0 }}>{l.avg_cadence ? Math.round(l.avg_cadence) : <span style={{ color: C.faint }}>—</span>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 function WeekSection({ lang, unitSystem }) {
@@ -2129,7 +2179,6 @@ function WeekSection({ lang, unitSystem }) {
   const [acts, setActs] = useState(null);
   const [sel, setSel] = useState(null);
   const [laps, setLaps] = useState({});
-  const [copied, setCopied] = useState(false);
   // 7 calendar days ending today (minus offset weeks), in Bruno's local time
   const days = useMemo(() => {
     const today = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
@@ -2154,7 +2203,6 @@ function WeekSection({ lang, unitSystem }) {
     if (!sel || laps[sel]) return;
     q(`activity_laps?activity_id=eq.${sel}&order=lap_index.asc`).then(d => setLaps(m => ({ ...m, [sel]: safe(d) })));
   }, [sel]);
-  useEffect(() => setCopied(false), [sel]);
   const byDay = d => (acts || []).filter(a => a.start_date_local.slice(0, 10) === d);
   const cur = (acts || []).find(a => a.id === sel);
   const label = a => s.sport[a.sport_type] || a.sport_type;
@@ -2166,14 +2214,6 @@ function WeekSection({ lang, unitSystem }) {
   };
   const dayName = d => { const x = s.days[new Date(d + "T12:00:00").getDay()]; return x.charAt(0) + x.slice(1).toLowerCase(); };
   const curLaps = cur ? laps[cur.id] : null;
-  const lines = cur && curLaps ? lapLines(cur, curLaps, unitSystem) : [];
-  const summary = cur ? [
-    `${dayName(cur.start_date_local.slice(0, 10))} ${Number(cur.start_date_local.slice(8, 10))}/${Number(cur.start_date_local.slice(5, 7))} · ${cur.name}`,
-    sessionLines(cur, s, unitSystem)[0].filter(Boolean).join(" · "),
-    "",
-    ...lines,
-  ].join("\n") : "";
-  const copy = () => { navigator.clipboard?.writeText(summary).then(() => setCopied(true)); };
   const rangeTxt = `${Number(days[0].slice(8))}/${Number(days[0].slice(5, 7))} – ${Number(days[6].slice(8))}/${Number(days[6].slice(5, 7))}`;
   const navBtn = { background: "none", border: `1px solid ${C.border}`, padding: "0.3rem 0.7rem", cursor: "pointer", fontFamily: F.mono, fontSize: "0.65rem", color: C.ink };
   return (
@@ -2208,32 +2248,26 @@ function WeekSection({ lang, unitSystem }) {
         })}
       </div>
       {cur && (
-        <div style={{ marginTop: "1.25rem", background: C.bg, padding: "1.6rem", display: "flex", flexWrap: "wrap", gap: "2rem" }}>
-          <div style={{ flex: "0 0 220px" }}>
-            <div style={{ fontFamily: F.heading, fontSize: "1.35rem", fontWeight: 700 }}>
-              {dayName(cur.start_date_local.slice(0, 10))} {Number(cur.start_date_local.slice(8, 10))} · {label(cur)}
+        <div style={{ marginTop: "1.25rem", background: C.bg, padding: "1.75rem 1.75rem 1.5rem" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "1.25rem", marginBottom: "1.75rem" }}>
+            <div>
+              <div style={{ fontFamily: F.heading, fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2 }}>
+                {dayName(cur.start_date_local.slice(0, 10))} {Number(cur.start_date_local.slice(8, 10))} · {label(cur)}
+              </div>
+              <div style={{ fontSize: "0.8rem", color: C.muted, marginTop: "0.3rem" }}>{cur.name}</div>
             </div>
-            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem", marginBottom: "1.25rem" }}>{cur.name}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: "1rem", rowGap: "0.3rem", fontFamily: F.mono, fontSize: "0.72rem" }}>
-              {sessionLines(cur, s, unitSystem).map(([k, v]) => (
-                <Fragment key={k}><span style={{ color: C.muted }}>{k}</span><span>{v}</span></Fragment>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "1.75rem" }}>
+              {sessionLines(cur, s, unitSystem).filter(([k]) => k !== s.elev).map(([k, v], i) => (
+                <div key={k}>
+                  <div style={{ fontFamily: F.mono, fontSize: "1.05rem" }}>{i === 0 ? k : v.replace(/ · NP.*/, "")}</div>
+                  <div style={{ fontFamily: F.mono, fontSize: "0.55rem", letterSpacing: "0.1em", color: C.faint, marginTop: 2 }}>{i === 0 ? v : k.toUpperCase()}</div>
+                </div>
               ))}
             </div>
           </div>
-          <div style={{ flex: "1 1 420px", minWidth: 0 }}>
-            {lines.length > 0 ? (
-              <>
-                <div style={{ fontFamily: F.mono, fontSize: "0.6rem", letterSpacing: "0.12em", color: C.muted, marginBottom: "0.6rem" }}>{s.lapByLap}</div>
-                <pre style={{ margin: 0, fontFamily: F.mono, fontSize: "0.74rem", lineHeight: 1.75, whiteSpace: "pre-wrap", overflowX: "auto" }}>{lines.join("\n")}</pre>
-                <div style={{ display: "flex", gap: "0.6rem", marginTop: "1.1rem" }}>
-                  <button onClick={copy} style={{ ...navBtn, background: C.ink, color: C.bg, border: `1px solid ${C.ink}` }}>{copied ? s.copied : s.copy}</button>
-                  <a href={`https://wa.me/?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer" style={{ ...navBtn, textDecoration: "none", display: "inline-block" }}>WhatsApp →</a>
-                </div>
-              </>
-            ) : (
-              <div style={{ fontFamily: F.mono, fontSize: "0.65rem", color: C.faint }}>{curLaps ? s.noLaps : "…"}</div>
-            )}
-          </div>
+          {curLaps && curLaps.some(l => !l.is_rest)
+            ? <LapView a={cur} laps={curLaps} unitSystem={unitSystem} s={s} />
+            : <div style={{ fontFamily: F.mono, fontSize: "0.65rem", color: C.faint }}>{curLaps ? s.noLaps : "…"}</div>}
         </div>
       )}
     </Band>
