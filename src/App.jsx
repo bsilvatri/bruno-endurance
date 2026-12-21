@@ -2107,7 +2107,9 @@ function LapView({ a, laps, unitSystem, s }) {
   const total = work.reduce((t, l) => t + l.moving_time, 0);
   const avgHrs = hrs.map(l => l.avg_hr);
   const hMin = avgHrs.length ? Math.min(...avgHrs) : 0, hMax = avgHrs.length ? Math.max(...avgHrs) : 1;
-  const heat = h => { const t = hMax > hMin ? (h - hMin) / (hMax - hMin) : 0.5; return `rgba(179,38,30,${(0.15 + 0.85 * t).toFixed(2)})`; };
+  const rgb = swim ? "46,125,166" : bike ? "179,38,30" : "92,122,69"; // swim blue, ride red, run green
+  const accent = `rgb(${rgb})`;
+  const heat = h => { const t = hMax > hMin ? (h - hMin) / (hMax - hMin) : 0.5; return `rgba(${rgb},${(0.15 + 0.85 * t).toFixed(2)})`; };
   const what = l => swim ? `${Math.round(l.distance)} m` : bike ? (l.moving_time % 60 === 0 ? `${l.moving_time / 60}'` : mmss(l.moving_time)) : (imp ? `${(l.distance / 1609.34).toFixed(2)} mi` : `${(l.distance / 1000).toFixed(2)} km`);
   const effort = l => swim ? (l.distance ? `${mmss(l.moving_time / (l.distance / 100))}/100m` : "") : bike ? (l.avg_watts ? `${Math.round(l.avg_watts)} W` : "") : (l.distance ? (imp ? `${mmss(l.moving_time / (l.distance / 1609.34))}/mi` : `${mmss(l.moving_time / (l.distance / 1000))}/km`) : "");
   const cadUnit = bike ? "rpm" : "spm";
@@ -2160,7 +2162,7 @@ function LapView({ a, laps, unitSystem, s }) {
                         <div style={{ position: "relative", flex: 1, height: 10 }}>
                           <div style={{ position: "absolute", top: 4.5, left: 0, right: 0, height: 1, background: C.border }} />
                           <div style={{ position: "absolute", top: 4, left: pos(l.min_hr), width: `calc(${pos(l.max_hr)} - ${pos(l.min_hr)})`, height: 2, background: C.muted }} />
-                          <div style={{ position: "absolute", top: 1, left: `calc(${pos(l.avg_hr)} - 4px)`, width: 8, height: 8, borderRadius: "50%", background: C.green }} />
+                          <div style={{ position: "absolute", top: 1, left: `calc(${pos(l.avg_hr)} - 4px)`, width: 8, height: 8, borderRadius: "50%", background: accent }} />
                         </div>
                         <span style={{ color: C.faint, fontSize: "0.62rem", width: 22 }}>{l.max_hr}</span>
                         <span style={{ fontWeight: 500, width: 26, textAlign: "right" }}>{Math.round(l.avg_hr)}</span>
@@ -2336,7 +2338,7 @@ function EngineSection({ lang, path }) {
   const years = (path?.yearly || []).map(y => ({ ...y, swim: y.swim || 0, bike: y.bike || 0, run: y.run || 0 }))
     .map(y => ({ ...y, total: y.swim + y.bike + y.run })).filter(y => y.total >= 20);
   const max = Math.max(1, ...years.map(y => y.total));
-  const COL = { swim: "#7FA7C9", bike: C.bg, run: "#E0574D" };
+  const COL = { swim: "#7FA7C9", bike: "#E0574D", run: "#9DBE84" };
   return (
     <Band id="engine" bg={C.ink} color={C.bg}>
       <Kicker color="#E0574D">{s.engineKicker}</Kicker>
