@@ -1958,8 +1958,8 @@ const S = {
       { when: "MAY 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
     ],
     weekKicker: "THIS WEEK", weekTitle: "The practice, in progress.",
-    weekSub: "The last seven days, session by session. Pick one to see its numbers.",
-    rest: "rest", lapsSoon: "Lap-by-lap summaries arrive with the training log.",
+    weekSub: "Seven days at a time, session by session. Pick one for its lap-by-lap summary.",
+    rest: "rest", lapByLap: "LAP BY LAP", copy: "Copy summary", copied: "Copied ✓", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
     showAll: n => `+ ${n} more seasons ↓`, showLess: "show fewer ↑", best: "best",
@@ -1985,8 +1985,8 @@ const S = {
       { when: "MAI 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
     ],
     weekKicker: "ESTA SEMANA", weekTitle: "A prática, em andamento.",
-    weekSub: "Os últimos sete dias, treino a treino. Escolha um para ver os números.",
-    rest: "descanso", lapsSoon: "Os resumos volta a volta chegam com o diário de treino.",
+    weekSub: "Sete dias por vez, treino a treino. Escolha um para ver o resumo volta a volta.",
+    rest: "descanso", lapByLap: "VOLTA A VOLTA", copy: "Copiar resumo", copied: "Copiado ✓", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
     showAll: n => `+ ${n} temporadas ↓`, showLess: "mostrar menos ↑", best: "melhor",
@@ -2091,26 +2091,70 @@ function sessionLines(a, s, unitSystem) {
   return out;
 }
 
+const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}h${String(m).padStart(2, "0")}'${String(x).padStart(2, "0")}"` : `${m}'${String(x).padStart(2, "0")}"`; };
+const fcTxt = l => (l.avg_hr ? `FC ${l.min_hr ?? "-"}/${Math.round(l.avg_hr)}/${l.max_hr ?? "-"}` : null);
+
+// One line per lap in the format Bruno sends his coach (WhatsApp)
+function lapLines(a, laps, unitSystem) {
+  const imp = unitSystem === "imperial";
+  return laps.filter(l => !l.is_rest && l.moving_time >= 15).map(l => {
+    const parts = [];
+    if (isSwim(a.sport_type)) {
+      parts.push(l.label || `${Math.round(l.distance)}m`, mmss(l.moving_time));
+      if (l.distance > 0) parts.push(`${mmss(l.moving_time / (l.distance / 100))}/100m`);
+      const fc = fcTxt(l); if (fc) parts.push(fc);
+      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} spm`);
+    } else if (isBike(a.sport_type)) {
+      const t = l.moving_time % 60 === 0 ? `${l.moving_time / 60}'` : mmss(l.moving_time);
+      if (l.label) parts.push(l.label);
+      parts.push(t);
+      if (l.avg_watts) parts.push(`${Math.round(l.avg_watts)}W`);
+      const fc = fcTxt(l); if (fc) parts.push(fc);
+      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} rpm`);
+    } else {
+      const d = imp ? `${(l.distance / 1609.34).toFixed(2)} mi` : `${(l.distance / 1000).toFixed(2)} km`;
+      if (l.label) parts.push(l.label);
+      parts.push(d, mmss(l.moving_time));
+      if (l.distance > 0) parts.push(imp ? `${mmss(l.moving_time / (l.distance / 1609.34))}/mi` : `${mmss(l.moving_time / (l.distance / 1000))}/km`);
+      const fc = fcTxt(l); if (fc) parts.push(fc);
+      if (l.avg_cadence) parts.push(`${Math.round(l.avg_cadence)} spm`);
+    }
+    return parts.join(" | ");
+  });
+}
+
 function WeekSection({ lang, unitSystem }) {
   const s = S[lang];
+  const [offset, setOffset] = useState(0); // weeks back from today
   const [acts, setActs] = useState(null);
   const [sel, setSel] = useState(null);
-  // last 7 calendar days, in Bruno's local time (start_date_local is stored as local wall time in UTC)
+  const [laps, setLaps] = useState({});
+  const [copied, setCopied] = useState(false);
+  // 7 calendar days ending today (minus offset weeks), in Bruno's local time
   const days = useMemo(() => {
     const today = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    today.setDate(today.getDate() - 7 * offset);
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(today); d.setDate(today.getDate() - 6 + i);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     });
-  }, []);
+  }, [offset]);
   useEffect(() => {
-    q(`activities?select=id,name,sport_type,start_date_local,distance,moving_time,average_speed,average_heartrate,max_heartrate,average_watts,weighted_average_watts,total_elevation_gain&start_date_local=gte.${days[0]}T00:00:00Z&order=start_date_local.asc`)
+    setActs(null);
+    const end = new Date(days[6] + "T12:00:00Z"); end.setUTCDate(end.getUTCDate() + 1);
+    q(`activities?select=id,name,sport_type,start_date_local,distance,moving_time,average_speed,average_heartrate,max_heartrate,average_watts,weighted_average_watts,total_elevation_gain&start_date_local=gte.${days[0]}T00:00:00Z&start_date_local=lt.${end.toISOString().slice(0, 10)}T00:00:00Z&order=start_date_local.asc`)
       .then(d => {
         const list = safe(d);
         setActs(list);
-        if (list.length) setSel(list[list.length - 1].id);
+        const main = [...list].reverse().find(a => isSwim(a.sport_type) || isBike(a.sport_type) || isRun(a.sport_type)) || list[list.length - 1];
+        setSel(main ? main.id : null);
       });
   }, [days]);
+  useEffect(() => {
+    if (!sel || laps[sel]) return;
+    q(`activity_laps?activity_id=eq.${sel}&order=lap_index.asc`).then(d => setLaps(m => ({ ...m, [sel]: safe(d) })));
+  }, [sel]);
+  useEffect(() => setCopied(false), [sel]);
   const byDay = d => (acts || []).filter(a => a.start_date_local.slice(0, 10) === d);
   const cur = (acts || []).find(a => a.id === sel);
   const label = a => s.sport[a.sport_type] || a.sport_type;
@@ -2120,11 +2164,30 @@ function WeekSection({ lang, unitSystem }) {
     if (isSwim(a.sport_type)) return `${label(a)} ${km.toFixed(1)} km`;
     return `${label(a)} ${unitSystem === "imperial" ? (km * 0.621371).toFixed(0) + " mi" : (km < 10 ? km.toFixed(1) : km.toFixed(0)) + " km"}`;
   };
+  const dayName = d => { const x = s.days[new Date(d + "T12:00:00").getDay()]; return x.charAt(0) + x.slice(1).toLowerCase(); };
+  const curLaps = cur ? laps[cur.id] : null;
+  const lines = cur && curLaps ? lapLines(cur, curLaps, unitSystem) : [];
+  const summary = cur ? [
+    `${dayName(cur.start_date_local.slice(0, 10))} ${Number(cur.start_date_local.slice(8, 10))}/${Number(cur.start_date_local.slice(5, 7))} · ${cur.name}`,
+    sessionLines(cur, s, unitSystem)[0].filter(Boolean).join(" · "),
+    "",
+    ...lines,
+  ].join("\n") : "";
+  const copy = () => { navigator.clipboard?.writeText(summary).then(() => setCopied(true)); };
+  const rangeTxt = `${Number(days[0].slice(8))}/${Number(days[0].slice(5, 7))} – ${Number(days[6].slice(8))}/${Number(days[6].slice(5, 7))}`;
+  const navBtn = { background: "none", border: `1px solid ${C.border}`, padding: "0.3rem 0.7rem", cursor: "pointer", fontFamily: F.mono, fontSize: "0.65rem", color: C.ink };
   return (
     <Band id="week" bg={C.surface}>
       <Kicker>{s.weekKicker}</Kicker>
-      <BigTitle mb="0.75rem">{s.weekTitle}</BigTitle>
-      <p style={{ margin: "0 0 2.5rem", fontSize: "0.9rem", color: C.muted }}>{s.weekSub}</p>
+      <BigTitle mb="0.75rem">{offset === 0 ? s.weekTitle : s.logTitle}</BigTitle>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "1rem", margin: "0 0 2rem" }}>
+        <p style={{ margin: 0, fontSize: "0.9rem", color: C.muted }}>{s.weekSub}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <button onClick={() => setOffset(o => o + 1)} style={navBtn}>← {s.earlier}</button>
+          <span style={{ fontFamily: F.mono, fontSize: "0.65rem", color: C.muted, minWidth: 90, textAlign: "center" }}>{rangeTxt}</span>
+          <button onClick={() => setOffset(o => Math.max(0, o - 1))} disabled={offset === 0} style={{ ...navBtn, opacity: offset === 0 ? 0.35 : 1, cursor: offset === 0 ? "default" : "pointer" }}>{s.later} →</button>
+        </div>
+      </div>
       <div className="m-week" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: "0.6rem" }}>
         {days.map(d => {
           const list = byDay(d);
@@ -2133,7 +2196,7 @@ function WeekSection({ lang, unitSystem }) {
           return (
             <div key={d} style={{ background: on ? C.ink : C.bg, color: on ? C.bg : C.ink, padding: "0.8rem", minHeight: 130, display: "flex", flexDirection: "column", gap: "0.6rem" }}>
               <div style={{ fontFamily: F.mono, fontSize: "0.6rem", color: on ? "#BDB5A6" : C.muted }}>{s.days[dt.getDay()]} {dt.getDate()}</div>
-              {list.length === 0 && <div style={{ fontSize: "0.72rem", color: on ? "#BDB5A6" : C.faint, fontStyle: "italic" }}>{s.rest}</div>}
+              {acts && list.length === 0 && <div style={{ fontSize: "0.72rem", color: on ? "#BDB5A6" : C.faint, fontStyle: "italic" }}>{s.rest}</div>}
               {list.map(a => (
                 <button key={a.id} onClick={() => setSel(a.id)} style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "inherit", fontFamily: F.body }}>
                   <div style={{ fontWeight: 600, fontSize: "0.8rem", textDecoration: a.id === sel ? "underline" : "none", textDecorationColor: C.green, textUnderlineOffset: 3 }}>{short(a)}</div>
@@ -2148,17 +2211,28 @@ function WeekSection({ lang, unitSystem }) {
         <div style={{ marginTop: "1.25rem", background: C.bg, padding: "1.6rem", display: "flex", flexWrap: "wrap", gap: "2rem" }}>
           <div style={{ flex: "0 0 220px" }}>
             <div style={{ fontFamily: F.heading, fontSize: "1.35rem", fontWeight: 700 }}>
-              {s.days[new Date(cur.start_date_local.slice(0, 10) + "T12:00:00").getDay()].charAt(0) + s.days[new Date(cur.start_date_local.slice(0, 10) + "T12:00:00").getDay()].slice(1).toLowerCase()} {Number(cur.start_date_local.slice(8, 10))} · {label(cur)}
+              {dayName(cur.start_date_local.slice(0, 10))} {Number(cur.start_date_local.slice(8, 10))} · {label(cur)}
             </div>
-            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem" }}>{cur.name}</div>
-          </div>
-          <div style={{ flex: "1 1 380px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: "1.5rem", rowGap: "0.35rem", fontFamily: F.mono, fontSize: "0.8rem" }}>
+            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem", marginBottom: "1.25rem" }}>{cur.name}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: "1rem", rowGap: "0.3rem", fontFamily: F.mono, fontSize: "0.72rem" }}>
               {sessionLines(cur, s, unitSystem).map(([k, v]) => (
                 <Fragment key={k}><span style={{ color: C.muted }}>{k}</span><span>{v}</span></Fragment>
               ))}
             </div>
-            <div style={{ marginTop: "1rem", fontFamily: F.mono, fontSize: "0.62rem", color: C.faint }}>{s.lapsSoon}</div>
+          </div>
+          <div style={{ flex: "1 1 420px", minWidth: 0 }}>
+            {lines.length > 0 ? (
+              <>
+                <div style={{ fontFamily: F.mono, fontSize: "0.6rem", letterSpacing: "0.12em", color: C.muted, marginBottom: "0.6rem" }}>{s.lapByLap}</div>
+                <pre style={{ margin: 0, fontFamily: F.mono, fontSize: "0.74rem", lineHeight: 1.75, whiteSpace: "pre-wrap", overflowX: "auto" }}>{lines.join("\n")}</pre>
+                <div style={{ display: "flex", gap: "0.6rem", marginTop: "1.1rem" }}>
+                  <button onClick={copy} style={{ ...navBtn, background: C.ink, color: C.bg, border: `1px solid ${C.ink}` }}>{copied ? s.copied : s.copy}</button>
+                  <a href={`https://wa.me/?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer" style={{ ...navBtn, textDecoration: "none", display: "inline-block" }}>WhatsApp →</a>
+                </div>
+              </>
+            ) : (
+              <div style={{ fontFamily: F.mono, fontSize: "0.65rem", color: C.faint }}>{curLaps ? s.noLaps : "…"}</div>
+            )}
           </div>
         </div>
       )}
