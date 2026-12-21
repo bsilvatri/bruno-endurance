@@ -1943,7 +1943,7 @@ function ActivityInfoIcon() {
 /* ─── v2 STRUCTURE: story-first sections ─── */
 const S = {
   en: {
-    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE PATH", "THE WORLD"],
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE NUMBERS", "THE PATH", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
@@ -1963,6 +1963,19 @@ const S = {
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
     best: "best", transitions: "transitions", legBest: "= best 70.3 split", best70: "70.3 BEST", noStart: "did not start", splitHint: "hover or tap a race for its splits", yearCount: (n, f) => `${n} start${n === 1 ? "" : "s"} · ${f} finish${f === 1 ? "" : "es"}`,
+    numbersKicker: "THE NUMBERS", numbersTitle: "What it adds up to.",
+    funEarthU: "laps of the Earth", funEarth: d => `${d} km swum, ridden and run.`,
+    funEverestU: "Everests", funEverest: m => `${m} m climbed on the bike and on foot.`,
+    funDaysU: "days in motion", funDays: h => `${h} hours of swimming, riding and running, back to back.`,
+    funEarlyU: "alarms before 6 AM", funEarly: "Sessions that started before six in the morning.",
+    funBeatsU: "million heartbeats", funBeats: "Counted only while training.",
+    funIronU: "Ironmans' worth", funIron: (a, b, c) => `Enough for ${a} Ironman swims, ${b} rides and ${c} marathons. The run runs out first.`,
+    funSince: "Every swim, ride and run on Strava. Updates with every upload.",
+    ledgerTitle: "THE LEDGER", lgDistance: "Distance", lgMoving: "Moving time", lgElapsed: "Elapsed time", lgSessions: "Sessions", lgIndoor: "of which indoors", lgPerWeek: "Per week", lgLongest: "Longest", lgElev: "Elevation gain", lgCal: "Calories", ytd: "ytd",
+    ledgerNote: "▲▼ = change on the year before, per week, so the current year compares fairly. Coloured = best year.",
+    monthTitle: "MONTH BY MONTH", ofMonth: "of the month", monthNote: y => `Bars = hours this year · dashed outline = ${y} · % = share of the month spent training. Hover or tap a month.`,
+    benchTitle: "BENCHMARKS", since: y => `since ${y}`,
+    bench: { ftp: ["FTP", "functional threshold power"], wkg: ["Watts per kilo", "FTP ÷ body weight"], t2000: ["T2000", "2,000 m swim test"], t12: ["T12'", "12-minute run test, pace"] },
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
     ftpSince: (p, d) => `+${p}% since ${d}`, hoursLabel: "HOURS PER YEAR · SWIM / BIKE / RUN",
     swim: "swim", bike: "bike", run: "run",
@@ -1970,7 +1983,7 @@ const S = {
     sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
   },
   pt: {
-    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "O CAMINHO", "O MUNDO"],
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "OS NÚMEROS", "O CAMINHO", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
@@ -1990,6 +2003,19 @@ const S = {
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
     best: "melhor", transitions: "transições", legBest: "= melhor parcial em 70.3", best70: "MELHOR 70.3", noStart: "não largou", splitHint: "passe o mouse ou toque numa prova para ver as parciais", yearCount: (n, f) => `${n} largada${n === 1 ? "" : "s"} · ${f} chegada${f === 1 ? "" : "s"}`,
+    numbersKicker: "OS NÚMEROS", numbersTitle: "No que tudo isso dá.",
+    funEarthU: "voltas na Terra", funEarth: d => `${d} km nadados, pedalados e corridos.`,
+    funEverestU: "Everests", funEverest: m => `${m} m de subida na bike e a pé.`,
+    funDaysU: "dias em movimento", funDays: h => `${h} horas nadando, pedalando e correndo, sem parar.`,
+    funEarlyU: "despertadores antes das 6h", funEarly: "Treinos que começaram antes das seis da manhã.",
+    funBeatsU: "milhões de batimentos", funBeats: "Contados só durante os treinos.",
+    funIronU: "Ironmans", funIron: (a, b, c) => `Dá para ${a} natações de Ironman, ${b} pedais e ${c} maratonas. A corrida acaba primeiro.`,
+    funSince: "Toda natação, pedal e corrida no Strava. Atualiza a cada upload.",
+    ledgerTitle: "O LIVRO-CAIXA", lgDistance: "Distância", lgMoving: "Tempo em movimento", lgElapsed: "Tempo total", lgSessions: "Treinos", lgIndoor: "dos quais indoor", lgPerWeek: "Por semana", lgLongest: "Mais longo", lgElev: "Ganho de elevação", lgCal: "Calorias", ytd: "até hoje",
+    ledgerNote: "▲▼ = variação sobre o ano anterior, por semana, para o ano atual comparar de forma justa. Em cor = melhor ano.",
+    monthTitle: "MÊS A MÊS", ofMonth: "do mês", monthNote: y => `Barras = horas neste ano · contorno tracejado = ${y} · % = parte do mês treinando. Passe o mouse ou toque num mês.`,
+    benchTitle: "TESTES", since: y => `desde ${y}`,
+    bench: { ftp: ["FTP", "potência de limiar funcional"], wkg: ["Watts por quilo", "FTP ÷ peso"], t2000: ["T2000", "teste de 2.000 m na natação"], t12: ["T12'", "teste de 12 minutos na corrida, pace"] },
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
     ftpSince: (p, d) => `+${p}% desde ${d}`, hoursLabel: "HORAS POR ANO · NATAÇÃO / BIKE / CORRIDA",
     swim: "natação", bike: "bike", run: "corrida",
@@ -2446,7 +2472,218 @@ function EngineSection({ lang, path }) {
   );
 }
 
-const V2_NAV_IDS = ["road", "week", "seasons", "engine", "progression", "geography"];
+// Benchmarks from Bruno's own training sheet (yearly best test results)
+const BENCH = [
+  { k: "ftp", unit: "W", hi: true, v: { 2022: 272, 2023: 310, 2024: 328, 2025: 346 } },
+  { k: "wkg", unit: "W/kg", hi: true, v: { 2023: 4.08, 2024: 4.32, 2025: 4.55 } },
+  { k: "t2000", unit: "", hi: false, v: { 2024: 1630, 2025: 1586 } },
+  { k: "t12", unit: "/km", hi: false, v: { 2023: 214, 2024: 204, 2025: 197 } },
+];
+
+function NumbersSection({ lang, unitSystem }) {
+  const s = S[lang];
+  const [st, setSt] = useState(null);
+  const [sport, setSport] = useState("bike");
+  const [mYear, setMYear] = useState(null);
+  const [hovM, setHovM] = useState(null);
+  useEffect(() => { rpc("get_stats").then(d => { if (d && d.yearly) setSt(d); }); }, []);
+  const imp = unitSystem === "imperial";
+  const COL = { swim: C.swim, bike: "#B3261E", run: C.run };
+  const loc = lang === "pt" ? "pt-BR" : "en-US";
+  const n0 = v => Math.round(v).toLocaleString(loc);
+  const n1 = v => v.toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const n2 = v => v.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const hm = sec => { const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return `${h.toLocaleString(loc)}h${String(m).padStart(2, "0")}`; };
+  const ms = sec => `${Math.floor(sec / 60)}'${String(Math.round(sec % 60)).padStart(2, "0")}"`;
+  const dist = m => (sport === "swim" ? (imp ? m * 1.09361 : m) : (imp ? m / 1609.34 : m / 1000));
+  const dUnit = sport === "swim" ? (imp ? "yd" : "m") : (imp ? "mi" : "km");
+  const eUnit = imp ? "ft" : "m";
+  const mono = { fontFamily: F.mono };
+  if (!st) return <Band id="numbers"><Kicker>{s.numbersKicker}</Kicker><BigTitle>{s.numbersTitle}</BigTitle><div style={{ ...mono, fontSize: "0.7rem", color: C.faint }}>…</div></Band>;
+
+  const nowYr = new Date().getFullYear();
+  // skip the sparse early years (a handful of runs in 2019-2020)
+  const yrTotal = y => st.yearly.filter(r => r.yr === y).reduce((t, r) => t + r.n, 0);
+  const rows = st.yearly.filter(r => r.sp === sport && yrTotal(r.yr) >= 30);
+  const years = rows.map(r => r.yr);
+  // weeks covered in each year (partial for the current and first year)
+  const weeksIn = yr => {
+    const start = new Date(`${yr}-01-01`);
+    const end = yr === nowYr ? new Date() : new Date(`${yr}-12-31`);
+    return Math.max(1, (end - start) / 864e5 / 7);
+  };
+  const metrics = [
+    { k: "dist", label: `${s.lgDistance} (${dUnit})`, f: r => dist(r.dist), fmt: n0, bold: true },
+    { k: "mt", label: s.lgMoving, f: r => r.mt, fmt: hm },
+    { k: "et", label: s.lgElapsed, f: r => r.et, fmt: hm, dim: true },
+    { k: "n", label: s.lgSessions, f: r => r.n, fmt: n0 },
+    ...(sport === "bike" ? [{ k: "indoor", label: s.lgIndoor, f: r => r.indoor, fmt: n0, dim: true }] : []),
+    { k: "pw", label: `${s.lgPerWeek} (${dUnit})`, f: r => dist(r.dist) / weeksIn(r.yr), fmt: sport === "swim" ? n0 : n1 },
+    { k: "longest", label: `${s.lgLongest} (${dUnit})`, f: r => dist(r.longest), fmt: sport === "swim" ? n0 : n1 },
+    ...(sport !== "swim" ? [{ k: "elev", label: `${s.lgElev} (${eUnit})`, f: r => (imp ? r.elev * 3.28084 : r.elev), fmt: n0 }] : []),
+  ];
+  // Δ vs previous year only where both years are full (current year compared on a per-week basis)
+  const delta = (m, i) => {
+    if (i === 0 || ["longest", "pw", "indoor", "et"].includes(m.k)) return null;
+    const a = rows[i - 1], b = rows[i];
+    if (!a || b.yr - a.yr !== 1) return null;
+    const va = m.f(a) / weeksIn(a.yr), vb = m.f(b) / weeksIn(b.yr);
+    if (!va) return null;
+    return (vb / va - 1) * 100;
+  };
+
+  // month by month
+  const allYears = [...new Set(st.monthly.map(m => m.yr))].sort();
+  const yr = mYear || nowYr;
+  const mOf = (y, mo, sp) => st.monthly.find(m => m.yr === y && m.mo === mo && m.sp === sp);
+  const hours = (y, mo, sp) => (mOf(y, mo, sp)?.mt || 0) / 3600;
+  const mMax = Math.max(1, ...[yr, yr - 1].flatMap(y => Array.from({ length: 12 }, (_, i) => ["swim", "bike", "run"].reduce((t, sp) => t + hours(y, i + 1, sp), 0))));
+  const monthName = i => new Date(2026, i, 15).toLocaleDateString(loc, { month: "short" }).replace(".", "");
+  const share = (y, mo) => { const d = st.monthdays.find(x => x.yr === y && x.mo === mo); const days = new Date(y, mo, 0).getDate(); return d ? (d.mt / (days * 86400)) * 100 : 0; };
+
+  const f = st.fun;
+  const fun = [
+    { big: n2(f.dist / 40075000), unit: s.funEarthU, note: s.funEarth(n0(f.dist / 1000)) },
+    { big: n1(f.elev / 8849), unit: s.funEverestU, note: s.funEverest(n0(f.elev)) },
+    { big: n0(f.mt / 86400), unit: s.funDaysU, note: s.funDays(n0(f.mt / 3600)) },
+    { big: n0(f.early), unit: s.funEarlyU, note: s.funEarly },
+    { big: n1(f.beats / 1e6), unit: s.funBeatsU, note: s.funBeats },
+    { big: n0(Math.min(f.swim / 3800, f.bike / 180000, f.run / 42195)), unit: s.funIronU, note: s.funIron(n0(f.swim / 3800), n0(f.bike / 180000), n0(f.run / 42195)) },
+  ];
+
+  const tab = (k, label, on, set) => (
+    <button key={k} onClick={() => set(k)} style={{ background: on ? C.ink : "transparent", color: on ? C.bg : C.muted, border: `1px solid ${on ? C.ink : C.border}`, padding: "0.35rem 0.8rem", ...mono, fontSize: "0.62rem", letterSpacing: "0.08em", cursor: "pointer" }}>{label}</button>
+  );
+  const sub = t => <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: C.muted, margin: "3.5rem 0 1rem" }}>{t}</div>;
+
+  return (
+    <Band id="numbers">
+      <Kicker>{s.numbersKicker}</Kicker>
+      <BigTitle mb="1rem">{s.numbersTitle}</BigTitle>
+
+      {/* fun numbers */}
+      <div className="m-fun" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: "1px", background: C.border, border: `1px solid ${C.border}`, marginTop: "1.5rem" }}>
+        {fun.map((x, i) => (
+          <div key={i} style={{ background: C.bg, padding: "1.4rem 1.25rem" }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", flexWrap: "wrap" }}>
+              <span style={{ fontFamily: F.heading, fontSize: "clamp(1.8rem,3.6vw,2.6rem)", fontWeight: 800, lineHeight: 1 }}>{x.big}</span>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{x.unit}</span>
+            </div>
+            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.5rem", lineHeight: 1.45 }}>{x.note}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.funSince}</div>
+
+      {/* ledger */}
+      {sub(s.ledgerTitle)}
+      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem" }}>
+        {["swim", "bike", "run"].map(k => tab(k, s[k].toUpperCase(), sport === k, setSport))}
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", ...mono, fontSize: "0.72rem", minWidth: 560 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: "0.5rem 0.5rem 0.5rem 0", fontWeight: 400, color: C.muted, fontSize: "0.6rem" }} />
+              {years.map(y => <th key={y} style={{ textAlign: "right", padding: "0.5rem", fontFamily: F.heading, fontSize: "1.05rem", fontWeight: 800, color: C.ink }}>{y}{y === nowYr && <span style={{ ...mono, fontSize: "0.5rem", color: C.faint, fontWeight: 400 }}> {s.ytd}</span>}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {metrics.map(m => {
+              const vals = rows.map(m.f);
+              const top = Math.max(...vals);
+              return (
+                <tr key={m.k} style={{ borderTop: `1px solid ${C.border}` }}>
+                  <td style={{ padding: "0.55rem 0.5rem 0.55rem 0", color: m.dim ? C.faint : C.muted, fontFamily: F.body, fontSize: "0.78rem", whiteSpace: "nowrap", borderLeft: m.bold ? `3px solid ${COL[sport]}` : "none", paddingLeft: m.bold ? 8 : 11 }}>{m.label}</td>
+                  {rows.map((r, i) => {
+                    const v = vals[i], d = delta(m, i);
+                    const isTop = v === top && v > 0 && !["et", "cal", "indoor"].includes(m.k);
+                    return (
+                      <td key={r.yr} style={{ textAlign: "right", padding: "0.55rem 0.5rem", whiteSpace: "nowrap", color: m.dim ? C.muted : C.ink, fontWeight: m.bold ? 600 : 400 }}>
+                        <span style={{ color: isTop ? COL[sport] : undefined, fontWeight: isTop ? 600 : undefined }}>{m.fmt(v)}</span>
+                        {d != null && Math.abs(d) >= 1 && <span style={{ fontSize: "0.55rem", marginLeft: 5, color: d > 0 ? C.run : C.faint }}>{d > 0 ? "▲" : "▼"}{Math.abs(Math.round(d))}%</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.ledgerNote}</div>
+
+      {/* month by month */}
+      {sub(s.monthTitle)}
+      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1.25rem", flexWrap: "wrap" }}>
+        {allYears.slice(-5).map(y => tab(y, String(y), yr === y, setMYear))}
+      </div>
+      <div style={{ position: "relative" }}>
+        <div className="m-months" style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0,1fr))", gap: "0.5rem", alignItems: "end", height: 180 }}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const mo = i + 1;
+            const cur = ["swim", "bike", "run"].map(sp => ({ sp, h: hours(yr, mo, sp) }));
+            const tot = cur.reduce((t, x) => t + x.h, 0);
+            const prev = ["swim", "bike", "run"].reduce((t, sp) => t + hours(yr - 1, mo, sp), 0);
+            const on = hovM === mo;
+            return (
+              <div key={mo} onPointerEnter={e => { if (e.pointerType === "mouse") setHovM(mo); }} onPointerLeave={e => { if (e.pointerType === "mouse") setHovM(null); }} onPointerUp={e => { if (e.pointerType !== "mouse") setHovM(h => (h === mo ? null : mo)); }}
+                style={{ position: "relative", height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center", cursor: "default" }}>
+                {prev > 0 && <div style={{ position: "absolute", bottom: 0, left: "8%", right: "8%", height: `${(prev / mMax) * 100}%`, border: `1px dashed ${C.faint}`, boxSizing: "border-box" }} />}
+                <div style={{ position: "relative", width: "64%", height: `${(tot / mMax) * 100}%`, display: "flex", flexDirection: "column-reverse", outline: on ? `1.5px solid ${C.ink}` : "none" }}>
+                  {cur.map(x => <div key={x.sp} style={{ flex: `${x.h} 0 0`, background: COL[x.sp] }} />)}
+                </div>
+                {on && (tot > 0 || prev > 0) && (
+                  <div style={{ position: "absolute", bottom: "calc(100% + 6px)", left: mo > 8 ? "auto" : 0, right: mo > 8 ? 0 : "auto", zIndex: 5, background: C.ink, color: C.bg, ...mono, fontSize: "0.6rem", padding: "0.45rem 0.6rem", whiteSpace: "nowrap", pointerEvents: "none" }}>
+                    <div style={{ marginBottom: 3 }}>{monthName(i)} {yr} · {n1(tot)}h · {n1(share(yr, mo))}% {s.ofMonth}</div>
+                    {cur.map(x => <span key={x.sp} style={{ marginRight: 8 }}><span style={{ color: x.sp === "swim" ? "#7FA7C9" : x.sp === "bike" ? "#E0574D" : "#9DBE84" }}>{s[x.sp]}</span> {n1(x.h)}h</span>)}
+                    <div style={{ opacity: 0.6, marginTop: 3 }}>{yr - 1}: {n1(prev)}h</div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0,1fr))", gap: "0.5rem", borderTop: `1px solid ${C.ink}`, paddingTop: 6, ...mono, fontSize: "0.55rem", color: C.muted, textAlign: "center" }}>
+          {Array.from({ length: 12 }, (_, i) => <div key={i}>{monthName(i)}<div style={{ color: C.faint, marginTop: 2 }}>{share(yr, i + 1) ? `${Math.round(share(yr, i + 1))}%` : ""}</div></div>)}
+        </div>
+      </div>
+      <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.monthNote(yr - 1)}</div>
+
+      {/* benchmarks */}
+      {sub(s.benchTitle)}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {BENCH.map(b => {
+          const ys = Object.keys(b.v).map(Number).sort();
+          const vals = ys.map(y => b.v[y]);
+          const best = b.hi ? Math.max(...vals) : Math.min(...vals);
+          const lo = Math.min(...vals), hi = Math.max(...vals);
+          const fmt = v => (b.k === "t2000" ? ms(v).replace("'", ":").replace('"', "") : b.k === "t12" ? ms(v) : b.k === "wkg" ? n2(v) : n0(v));
+          const first = vals[0], last = vals[vals.length - 1];
+          const ch = b.hi ? (last / first - 1) * 100 : (1 - last / first) * 100;
+          return (
+            <div key={b.k} className="m-bench" style={{ display: "grid", gridTemplateColumns: "200px 1fr 120px", gap: "1.25rem", alignItems: "center", padding: "0.9rem 0", borderTop: `1px solid ${C.border}` }}>
+              <div>
+                <div style={{ fontSize: "0.85rem", fontWeight: 600 }}>{s.bench[b.k][0]}</div>
+                <div style={{ ...mono, fontSize: "0.55rem", color: C.muted, marginTop: 3 }}>{s.bench[b.k][1]}</div>
+              </div>
+              <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", ...mono, fontSize: "0.75rem" }}>
+                {ys.map((y, i) => (
+                  <span key={y} style={{ color: vals[i] === best ? C.green : C.ink, fontWeight: vals[i] === best ? 600 : 400 }}>
+                    <span style={{ color: C.faint, fontSize: "0.55rem", marginRight: 6 }}>{y}</span>{fmt(vals[i])}{b.unit && <span style={{ fontSize: "0.55rem", color: C.muted }}> {b.unit}</span>}
+                  </span>
+                ))}
+              </div>
+              <div style={{ textAlign: "right", ...mono, fontSize: "0.7rem", color: C.run }}>{ys.length > 1 ? `▲ ${n1(ch)}%` : ""}<div style={{ fontSize: "0.5rem", color: C.faint, marginTop: 2 }}>{ys.length > 1 ? s.since(ys[0]) : ""}</div></div>
+            </div>
+          );
+        })}
+      </div>
+    </Band>
+  );
+}
+
+const V2_NAV_IDS = ["road", "week", "seasons", "engine", "numbers", "progression", "geography"];
 
 export default function App() {
   const [hero, setHero] = useState(null);
@@ -2544,6 +2781,7 @@ export default function App() {
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
       <EngineSection lang={lang} path={path} />
+      <NumbersSection lang={lang} unitSystem={unitSystem} />
 
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
 
