@@ -2096,7 +2096,8 @@ const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.
 function LapView({ a, laps, unitSystem, s }) {
   const [hov, setHov] = useState(null);
   const imp = unitSystem === "imperial";
-  const work = laps.filter(l => !(l.moving_time < 15 && !l.is_rest));
+  // drop only accidental lap-button taps (a few seconds, almost no distance); short real reps like a 25 m in 14" stay
+  const work = laps.filter(l => l.is_rest || !(l.moving_time < 15 && (l.distance || 0) < 10));
   const active = work.filter(l => !l.is_rest);
   if (!active.length) return null;
   const swim = isSwim(a.sport_type), bike = isBike(a.sport_type);
