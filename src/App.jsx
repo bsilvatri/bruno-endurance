@@ -2304,13 +2304,17 @@ function SeasonsSection({ lang, races }) {
   const bestBy = k => { const c = halfs.filter(r => r[k]); return c.length ? c.reduce((a, b) => (b[k] < a[k] ? b : a)).race_date : null; };
   const best = { finish: bestBy("finish"), swim: bestBy("swim"), bike: bestBy("bike"), run: bestBy("run") };
   const legs = r => {
-    const out = [{ k: "swim", v: r.swim }];
+    // race order: swim, T1, bike, T2, run. When only the finish is known, the leftover
+    // time is T1+T2 combined; draw it half after the swim and half after the bike.
     const tKnown = r.t1 != null || r.t2 != null;
-    if (r.t1 != null) out.push({ k: "t", v: r.t1 });
-    out.push({ k: "bike", v: r.bike });
-    if (r.t2 != null) out.push({ k: "t", v: r.t2 });
-    out.push({ k: "run", v: r.run });
-    if (!tKnown && fin(r)) { const rest = r.finish - (r.swim || 0) - (r.bike || 0) - (r.run || 0); if (rest > 0) out.splice(1, 0, { k: "t", v: rest, merged: true }); }
+    const rest = !tKnown && fin(r) ? r.finish - (r.swim || 0) - (r.bike || 0) - (r.run || 0) : 0;
+    const out = [
+      { k: "swim", v: r.swim },
+      { k: "t", n: "T1", v: tKnown ? r.t1 : rest > 0 ? rest / 2 : null, est: !tKnown },
+      { k: "bike", v: r.bike },
+      { k: "t", n: "T2", v: tKnown ? r.t2 : rest > 0 ? rest / 2 : null, est: !tKnown },
+      { k: "run", v: r.run },
+    ];
     return out.filter(l => l.v);
   };
   const years = [...new Set(races.map(r => r.race_date.slice(0, 4)))].sort().reverse();
@@ -2349,8 +2353,9 @@ function SeasonsSection({ lang, races }) {
                   const tSum = ls.filter(l => l.k === "t").reduce((t, l) => t + l.v, 0);
                   return (
                     <div key={r.race_date} className="m-race-row"
-                      onMouseEnter={() => setHov(r.race_date)} onMouseLeave={() => setHov(h => (h === r.race_date ? null : h))}
-                      onClick={() => setHov(h => (h === r.race_date ? null : r.race_date))}
+                      onPointerEnter={e => { if (e.pointerType === "mouse") setHov(r.race_date); }}
+                      onPointerLeave={e => { if (e.pointerType === "mouse") setHov(h => (h === r.race_date ? null : h)); }}
+                      onPointerUp={e => { if (e.pointerType !== "mouse") setHov(h => (h === r.race_date ? null : r.race_date)); }}
                       style={{ display: "grid", gridTemplateColumns: "230px 1fr 150px", gap: "1rem", alignItems: "center", padding: "0.42rem 0.4rem", borderTop: `1px solid ${C.border}`, background: on ? C.surface : "transparent", cursor: ls.length ? "default" : "auto" }}>
                       <div style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         <span style={{ fontSize: "0.8rem", fontWeight: 600, color: ok ? C.ink : C.muted }}>
@@ -2367,13 +2372,17 @@ function SeasonsSection({ lang, races }) {
                         ) : <div style={{ ...mono, fontSize: "0.58rem", color: C.faint }}>{s.noStart}</div>}
                         {on && ls.length > 0 && (
                           <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 8px)", zIndex: 5, background: C.ink, color: C.bg, ...mono, fontSize: "0.62rem", padding: "0.45rem 0.65rem", whiteSpace: "nowrap", display: "flex", gap: "0.9rem", pointerEvents: "none", boxShadow: "0 4px 14px rgba(0,0,0,0.18)" }}>
-                            {ls.filter(l => l.k !== "t").map(l => (
-                              <span key={l.k}>
-                                <span style={{ color: l.k === "swim" ? "#7FA7C9" : l.k === "bike" ? "#E0574D" : "#9DBE84" }}>{l.k === "swim" ? "S" : l.k === "bike" ? "B" : "R"}</span> {fmt(l.v)}
-                                {best[l.k] === r.race_date && <span style={{ color: "#E0574D", fontWeight: 600 }}> PR</span>}
-                              </span>
-                            ))}
-                            {tSum > 0 && <span style={{ opacity: 0.65 }}>T {fmt(tSum)}</span>}
+                            {ls.map((l, i) => {
+                              if (l.k === "t" && l.est) return l.n === "T1" ? <span key={i} style={{ opacity: 0.65 }}>T1+T2 {fmt(tSum)}</span> : null;
+                              const lab = l.k === "t" ? l.n : l.k === "swim" ? "S" : l.k === "bike" ? "B" : "R";
+                              const col = l.k === "swim" ? "#7FA7C9" : l.k === "bike" ? "#E0574D" : l.k === "run" ? "#9DBE84" : "#CFC6B5";
+                              return (
+                                <span key={i} style={l.k === "t" ? { opacity: 0.8 } : undefined}>
+                                  <span style={{ color: col }}>{lab}</span> {fmt(l.v)}
+                                  {l.k !== "t" && best[l.k] === r.race_date && <span style={{ color: "#E0574D", fontWeight: 600 }}> PR</span>}
+                                </span>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
