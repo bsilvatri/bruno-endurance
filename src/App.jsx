@@ -2094,6 +2094,7 @@ function sessionLines(a, s, unitSystem) {
 const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}h${String(m).padStart(2, "0")}'${String(x).padStart(2, "0")}"` : `${m}'${String(x).padStart(2, "0")}"`; };
 // Visual lap-by-lap view for the training log
 function LapView({ a, laps, unitSystem, s }) {
+  const [hov, setHov] = useState(null);
   const imp = unitSystem === "imperial";
   const work = laps.filter(l => !(l.moving_time < 15 && !l.is_rest));
   const active = work.filter(l => !l.is_rest);
@@ -2117,11 +2118,14 @@ function LapView({ a, laps, unitSystem, s }) {
   return (
     <div>
       {/* lap profile: width = time, height = effort, colour = heart rate */}
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 72, marginBottom: "0.4rem" }}>
+      <div onMouseLeave={() => setHov(null)} style={{ position: "relative", display: "flex", alignItems: "flex-end", gap: 2, height: 72, marginBottom: "0.4rem" }}>
         {work.map(l => (
-          <div key={l.lap_index} title={tip(l)}
-            style={{ flex: `${l.moving_time} 0 0`, minWidth: 2, height: l.is_rest ? 4 : `${22 + 78 * ((intensity(l) - iMin) / ((iMax - iMin) || 1))}%`, background: l.is_rest ? C.border : (l.avg_hr ? heat(l.avg_hr) : C.ink) }} />
+          <div key={l.lap_index}
+            onMouseEnter={e => { const r = e.currentTarget.parentNode.getBoundingClientRect(), b = e.currentTarget.getBoundingClientRect(); setHov({ id: l.lap_index, x: b.left - r.left + b.width / 2, w: r.width }); }}
+            style={{ flex: `${l.moving_time} 0 0`, minWidth: 2, height: l.is_rest ? 4 : `${22 + 78 * ((intensity(l) - iMin) / ((iMax - iMin) || 1))}%`, background: l.is_rest ? C.border : (l.avg_hr ? heat(l.avg_hr) : C.ink), outline: hov?.id === l.lap_index ? `1.5px solid ${C.ink}` : "none", cursor: "default" }} />
         ))}
+        {hov && (() => { const l = work.find(x => x.lap_index === hov.id); if (!l) return null; const left = Math.min(Math.max(hov.x, 90), hov.w - 90);
+          return <div style={{ position: "absolute", bottom: "100%", left, transform: "translate(-50%, -8px)", background: C.ink, color: C.bg, fontFamily: F.mono, fontSize: "0.65rem", padding: "0.35rem 0.6rem", whiteSpace: "nowrap", pointerEvents: "none", zIndex: 5 }}>{tip(l)}</div>; })()}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontFamily: F.mono, fontSize: "0.55rem", color: C.faint, marginBottom: "1.6rem" }}>
         <span>0'</span><span>{s.profileNote}</span><span>{mmss(total)}</span>
@@ -2144,7 +2148,7 @@ function LapView({ a, laps, unitSystem, s }) {
               const has = l.min_hr && l.max_hr && l.avg_hr;
               const pos = v => `${((v - hrLo) / ((hrHi - hrLo) || 1)) * 100}%`;
               return (
-                <tr key={l.lap_index}>
+                <tr key={l.lap_index} style={{ background: hov?.id === l.lap_index ? C.surface : "transparent" }}>
                   <td style={{ ...cell, color: C.faint, width: 28 }}>{String(n).padStart(2, "0")}</td>
                   <td style={{ ...cell, fontWeight: 500 }}>{what(l)}</td>
                   {!bike && <td style={cell}>{mmss(l.moving_time)}</td>}
@@ -2196,6 +2200,11 @@ function WeekSection({ lang, unitSystem }) {
       .then(d => {
         const list = safe(d);
         setActs(list);
+        const ids = list.filter(a => isSwim(a.sport_type) || isBike(a.sport_type) || isRun(a.sport_type)).map(a => a.id);
+        if (ids.length) q(`activity_laps?activity_id=in.(${ids.join(",")})&order=activity_id.asc,lap_index.asc`).then(d => {
+          const g = {}; ids.forEach(id => { g[id] = []; }); safe(d).forEach(l => g[l.activity_id].push(l));
+          setLaps(m => ({ ...m, ...g }));
+        });
         const main = [...list].reverse().find(a => isSwim(a.sport_type) || isBike(a.sport_type) || isRun(a.sport_type)) || list[list.length - 1];
         setSel(main ? main.id : null);
       });
@@ -2267,7 +2276,7 @@ function WeekSection({ lang, unitSystem }) {
             </div>
           </div>
           {curLaps && curLaps.some(l => !l.is_rest)
-            ? <LapView a={cur} laps={curLaps} unitSystem={unitSystem} s={s} />
+            ? <LapView key={cur.id} a={cur} laps={curLaps} unitSystem={unitSystem} s={s} />
             : <div style={{ fontFamily: F.mono, fontSize: "0.65rem", color: C.faint }}>{curLaps ? s.noLaps : "…"}</div>}
         </div>
       )}
