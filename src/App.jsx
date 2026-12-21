@@ -1943,7 +1943,7 @@ function ActivityInfoIcon() {
 /* ─── v2 STRUCTURE: story-first sections ─── */
 const S = {
   en: {
-    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE NUMBERS", "THE PATH", "THE WORLD"],
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "THE ENGINE", "THE PATH", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
@@ -1976,6 +1976,9 @@ const S = {
     monthTitle: "MONTH BY MONTH", ofMonth: "of the month", monthNote: y => `Bars = hours this year · dashed outline = ${y} · % = share of the month spent training. Hover or tap a month.`,
     benchTitle: "BENCHMARKS", since: y => `since ${y}`,
     bench: { ftp: ["FTP", "functional threshold power"], wkg: ["Watts per kilo", "FTP ÷ body weight"], t2000: ["T2000", "2,000 m swim test"], t12: ["T12'", "12-minute run test, pace"] },
+    tests: "tests", effBike: "BIKE · WATTS PER HEARTBEAT", effBikeU: "W / bpm", effRun: "RUN · METRES PER HEARTBEAT", effRunU: "m / beat",
+    effNote: { bike_wpb: (y, a, b) => `More power for the same heartbeat. Average ride HR went from ${a} to ${b} bpm since ${y}.`, run_mpb: (y, a, b) => `Further for every beat. Average run HR went from ${a} to ${b} bpm since ${y}.` },
+    effMethod: "Efficiency = time-weighted average power (or speed) ÷ heart rate, rides over 45 min and runs over 30 min with HR. Years with 20+ sessions.",
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
     ftpSince: (p, d) => `+${p}% since ${d}`, hoursLabel: "HOURS PER YEAR · SWIM / BIKE / RUN",
     swim: "swim", bike: "bike", run: "run",
@@ -1983,7 +1986,7 @@ const S = {
     sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
   },
   pt: {
-    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "OS NÚMEROS", "O CAMINHO", "O MUNDO"],
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "O MOTOR", "O CAMINHO", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
@@ -2016,6 +2019,9 @@ const S = {
     monthTitle: "MÊS A MÊS", ofMonth: "do mês", monthNote: y => `Barras = horas neste ano · contorno tracejado = ${y} · % = parte do mês treinando. Passe o mouse ou toque num mês.`,
     benchTitle: "TESTES", since: y => `desde ${y}`,
     bench: { ftp: ["FTP", "potência de limiar funcional"], wkg: ["Watts por quilo", "FTP ÷ peso"], t2000: ["T2000", "teste de 2.000 m na natação"], t12: ["T12'", "teste de 12 minutos na corrida, pace"] },
+    tests: "testes", effBike: "BIKE · WATTS POR BATIMENTO", effBikeU: "W / bpm", effRun: "CORRIDA · METROS POR BATIMENTO", effRunU: "m / bat.",
+    effNote: { bike_wpb: (y, a, b) => `Mais potência para o mesmo batimento. FC média nos pedais foi de ${a} para ${b} bpm desde ${y}.`, run_mpb: (y, a, b) => `Mais longe a cada batimento. FC média nas corridas foi de ${a} para ${b} bpm desde ${y}.` },
+    effMethod: "Eficiência = potência (ou velocidade) média ponderada pelo tempo ÷ FC, pedais acima de 45 min e corridas acima de 30 min com FC. Anos com 20+ treinos.",
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
     ftpSince: (p, d) => `+${p}% desde ${d}`, hoursLabel: "HORAS POR ANO · NATAÇÃO / BIKE / CORRIDA",
     swim: "natação", bike: "bike", run: "corrida",
@@ -2430,48 +2436,6 @@ function SeasonsSection({ lang, races }) {
   );
 }
 
-function EngineSection({ lang, path }) {
-  const s = S[lang];
-  const first = FTP_DATA[0], last = FTP_DATA[FTP_DATA.length - 1];
-  const pct = Math.round((last.ftp / first.ftp - 1) * 100);
-  const years = (path?.yearly || []).map(y => ({ ...y, swim: y.swim || 0, bike: y.bike || 0, run: y.run || 0 }))
-    .map(y => ({ ...y, total: y.swim + y.bike + y.run })).filter(y => y.total >= 20);
-  const max = Math.max(1, ...years.map(y => y.total));
-  const COL = { swim: "#7FA7C9", bike: "#E0574D", run: "#9DBE84" };
-  return (
-    <Band id="engine" bg={C.ink} color={C.bg}>
-      <Kicker color="#E0574D">{s.engineKicker}</Kicker>
-      <BigTitle>{s.engineTitle}</BigTitle>
-      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "3rem" }}>
-        <div>
-          <div style={{ fontFamily: F.mono, fontSize: "0.62rem", color: "#BDB5A6", letterSpacing: "0.12em" }}>FTP</div>
-          <div style={{ fontFamily: F.mono, fontSize: "clamp(2.2rem,5vw,3.4rem)", marginTop: "0.5rem" }}>{first.ftp} → {last.ftp} W</div>
-          <div style={{ fontSize: "0.85rem", color: "#BDB5A6", marginTop: "0.4rem" }}>{s.ftpSince(pct, first.date)}</div>
-        </div>
-        <div>
-          <div style={{ fontFamily: F.mono, fontSize: "0.62rem", color: "#BDB5A6", letterSpacing: "0.12em" }}>{s.hoursLabel}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginTop: "1rem", fontFamily: F.mono, fontSize: "0.7rem" }}>
-            {years.map(y => (
-              <div key={y.yr} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }} title={`${s.swim} ${y.swim}h · ${s.bike} ${y.bike}h · ${s.run} ${y.run}h`}>
-                <span style={{ width: 36 }}>{y.yr}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", height: 12, width: `${(y.total / max) * 100}%` }}>
-                    {["swim", "bike", "run"].map(k => <div key={k} style={{ flex: y[k], background: COL[k] }} />)}
-                  </div>
-                </div>
-                <span style={{ width: 44, textAlign: "right" }}>{y.total}h</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: "1rem", marginTop: "0.9rem", fontFamily: F.mono, fontSize: "0.6rem", color: "#BDB5A6" }}>
-            {["swim", "bike", "run"].map(k => <span key={k}><span style={{ display: "inline-block", width: 8, height: 8, background: COL[k], marginRight: 5 }} />{s[k]}</span>)}
-          </div>
-        </div>
-      </div>
-    </Band>
-  );
-}
-
 // Benchmarks from Bruno's own training sheet (yearly best test results)
 const BENCH = [
   { k: "ftp", unit: "W", hi: true, v: { 2022: 272, 2023: 310, 2024: 328, 2025: 346 } },
@@ -2480,7 +2444,7 @@ const BENCH = [
   { k: "t12", unit: "/km", hi: false, v: { 2023: 214, 2024: 204, 2025: 197 } },
 ];
 
-function NumbersSection({ lang, unitSystem }) {
+function NumbersSection({ lang, unitSystem, path }) {
   const s = S[lang];
   const [st, setSt] = useState(null);
   const [sport, setSport] = useState("bike");
@@ -2575,6 +2539,10 @@ function NumbersSection({ lang, unitSystem }) {
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.funSince}</div>
 
+      {/* hours per year */}
+      {sub(s.hoursLabel)}
+      <YearHours lang={lang} path={path} />
+
       {/* ledger */}
       {sub(s.ledgerTitle)}
       <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem" }}>
@@ -2650,40 +2618,171 @@ function NumbersSection({ lang, unitSystem }) {
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.monthNote(yr - 1)}</div>
 
-      {/* benchmarks */}
-      {sub(s.benchTitle)}
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        {BENCH.map(b => {
-          const ys = Object.keys(b.v).map(Number).sort();
-          const vals = ys.map(y => b.v[y]);
-          const best = b.hi ? Math.max(...vals) : Math.min(...vals);
-          const lo = Math.min(...vals), hi = Math.max(...vals);
-          const fmt = v => (b.k === "t2000" ? ms(v).replace("'", ":").replace('"', "") : b.k === "t12" ? ms(v) : b.k === "wkg" ? n2(v) : n0(v));
-          const first = vals[0], last = vals[vals.length - 1];
-          const ch = b.hi ? (last / first - 1) * 100 : (1 - last / first) * 100;
-          return (
-            <div key={b.k} className="m-bench" style={{ display: "grid", gridTemplateColumns: "200px 1fr 120px", gap: "1.25rem", alignItems: "center", padding: "0.9rem 0", borderTop: `1px solid ${C.border}` }}>
-              <div>
-                <div style={{ fontSize: "0.85rem", fontWeight: 600 }}>{s.bench[b.k][0]}</div>
-                <div style={{ ...mono, fontSize: "0.55rem", color: C.muted, marginTop: 3 }}>{s.bench[b.k][1]}</div>
-              </div>
-              <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", ...mono, fontSize: "0.75rem" }}>
-                {ys.map((y, i) => (
-                  <span key={y} style={{ color: vals[i] === best ? C.green : C.ink, fontWeight: vals[i] === best ? 600 : 400 }}>
-                    <span style={{ color: C.faint, fontSize: "0.55rem", marginRight: 6 }}>{y}</span>{fmt(vals[i])}{b.unit && <span style={{ fontSize: "0.55rem", color: C.muted }}> {b.unit}</span>}
-                  </span>
-                ))}
-              </div>
-              <div style={{ textAlign: "right", ...mono, fontSize: "0.7rem", color: C.run }}>{ys.length > 1 ? `▲ ${n1(ch)}%` : ""}<div style={{ fontSize: "0.5rem", color: C.faint, marginTop: 2 }}>{ys.length > 1 ? s.since(ys[0]) : ""}</div></div>
-            </div>
-          );
-        })}
-      </div>
     </Band>
   );
 }
 
-const V2_NAV_IDS = ["road", "week", "seasons", "engine", "numbers", "progression", "geography"];
+function BenchList({ lang, dark, skip = [] }) {
+  const s = S[lang];
+  const loc = lang === "pt" ? "pt-BR" : "en-US";
+  const ink = dark ? C.bg : C.ink, muted = dark ? "#BDB5A6" : C.muted, faint = dark ? "#8F887B" : C.faint, line = dark ? "#3A3833" : C.border;
+  const best = dark ? "#E0574D" : C.green, up = dark ? "#9DBE84" : C.run;
+  const n1 = v => v.toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const ms = sec => `${Math.floor(sec / 60)}'${String(Math.round(sec % 60)).padStart(2, "0")}"`;
+  const mono = { fontFamily: F.mono };
+  return (
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      {BENCH.filter(b => !skip.includes(b.k)).map(b => {
+        const ys = Object.keys(b.v).map(Number).sort();
+        const vals = ys.map(y => b.v[y]);
+        const top = b.hi ? Math.max(...vals) : Math.min(...vals);
+        const fmt = v => (b.k === "t2000" ? ms(v).replace("'", ":").replace('"', "") : b.k === "t12" ? ms(v) : b.k === "wkg" ? v.toFixed(2) : String(v));
+        const first = vals[0], last = vals[vals.length - 1];
+        const ch = b.hi ? (last / first - 1) * 100 : (1 - last / first) * 100;
+        return (
+          <div key={b.k} className="m-bench" style={{ display: "grid", gridTemplateColumns: "200px 1fr 120px", gap: "1.25rem", alignItems: "center", padding: "0.9rem 0", borderTop: `1px solid ${line}` }}>
+            <div>
+              <div style={{ fontSize: "0.85rem", fontWeight: 600, color: ink }}>{s.bench[b.k][0]}</div>
+              <div style={{ ...mono, fontSize: "0.55rem", color: muted, marginTop: 3 }}>{s.bench[b.k][1]}</div>
+            </div>
+            <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", ...mono, fontSize: "0.75rem" }}>
+              {ys.map((y, i) => (
+                <span key={y} style={{ color: vals[i] === top ? best : ink, fontWeight: vals[i] === top ? 600 : 400 }}>
+                  <span style={{ color: faint, fontSize: "0.55rem", marginRight: 6 }}>{y}</span>{fmt(vals[i])}{b.unit && <span style={{ fontSize: "0.55rem", color: muted }}> {b.unit}</span>}
+                </span>
+              ))}
+            </div>
+            <div style={{ textAlign: "right", ...mono, fontSize: "0.7rem", color: up }}>{ys.length > 1 ? `▲ ${n1(ch)}%` : ""}<div style={{ fontSize: "0.5rem", color: faint, marginTop: 2 }}>{ys.length > 1 ? s.since(ys[0]) : ""}</div></div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function YearHours({ lang, path, dark }) {
+  const s = S[lang];
+  const years = (path?.yearly || []).map(y => ({ ...y, swim: y.swim || 0, bike: y.bike || 0, run: y.run || 0 }))
+    .map(y => ({ ...y, total: y.swim + y.bike + y.run })).filter(y => y.total >= 20);
+  const max = Math.max(1, ...years.map(y => y.total));
+  const COL = { swim: C.swim, bike: "#B3261E", run: C.run };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", fontFamily: F.mono, fontSize: "0.7rem" }}>
+      {years.map(y => (
+        <div key={y.yr} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <span style={{ width: 36 }}>{y.yr}</span>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", height: 12, width: `${(y.total / max) * 100}%` }}>
+              {["swim", "bike", "run"].map(k => <div key={k} title={`${s[k]} ${y[k]}h`} style={{ flex: y[k], background: COL[k] }} />)}
+            </div>
+          </div>
+          <span style={{ width: 150, textAlign: "right", color: C.muted, fontSize: "0.6rem" }}>
+            <span style={{ color: C.swim }}>{y.swim}</span> · <span style={{ color: "#B3261E" }}>{y.bike}</span> · <span style={{ color: C.run }}>{y.run}</span> · <span style={{ color: C.ink, fontSize: "0.7rem" }}>{y.total}h</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EngineSection({ lang }) {
+  const s = S[lang];
+  const loc = lang === "pt" ? "pt-BR" : "en-US";
+  const [eff, setEff] = useState(null);
+  const [hov, setHov] = useState(null);
+  useEffect(() => { rpc("get_efficiency").then(d => { if (Array.isArray(d)) setEff(d); }); }, []);
+  const mono = { fontFamily: F.mono };
+  const muted = "#BDB5A6", faint = "#8F887B", line = "#3A3833";
+  // FTP step line, x by date
+  const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  const pts = FTP_DATA.map(d => { const [m, y] = d.date.split(" '"); return { ...d, t: 2000 + Number(y) + MON[m] / 12 }; });
+  const t0 = Math.floor(pts[0].t), t1 = new Date().getFullYear() + (new Date().getMonth() + 1) / 12;
+  const W = 640, H = 200, pl = 34, pr = 14, pt = 18, pb = 24;
+  const lo = 250, hi = 360;
+  const X = t => pl + ((t - t0) / (t1 - t0)) * (W - pl - pr);
+  const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+  let d = `M ${X(pts[0].t)} ${Y(pts[0].ftp)}`;
+  pts.forEach((p, i) => { if (i) d += ` H ${X(p.t)} V ${Y(p.ftp)}`; });
+  d += ` H ${X(t1)}`;
+  const first = pts[0], last = pts[pts.length - 1], peak = pts.reduce((a, b) => (b.ftp > a.ftp ? b : a));
+  const pct = Math.round((last.ftp / first.ftp - 1) * 100);
+  const yrs = []; for (let y = t0; y <= Math.floor(t1); y++) yrs.push(y);
+
+  const effCard = (k, label, unit, color, hrKey) => {
+    const rows = (eff || []).filter(r => r[k] && r[k === "bike_wpb" ? "nb" : "nr"] >= 20);
+    if (!rows.length) return null;
+    const vals = rows.map(r => r[k]);
+    const mx = Math.max(...vals), mn = Math.min(...vals);
+    const ch = (vals[vals.length - 1] / vals[0] - 1) * 100;
+    const hr0 = rows[0][hrKey], hr1 = rows[rows.length - 1][hrKey];
+    return (
+      <div>
+        <div style={{ ...mono, fontSize: "0.62rem", color: muted, letterSpacing: "0.12em" }}>{label}</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: "0.6rem", marginTop: "0.5rem" }}>
+          <span style={{ ...mono, fontSize: "clamp(1.8rem,4vw,2.6rem)" }}>{vals[vals.length - 1].toFixed(2)}</span>
+          <span style={{ ...mono, fontSize: "0.7rem", color: muted }}>{unit}</span>
+          <span style={{ ...mono, fontSize: "0.75rem", color: "#9DBE84", marginLeft: "auto" }}>▲ {Math.round(ch)}%</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 110, marginTop: "1.6rem" }}>
+          {rows.map(r => {
+            const h = (r[k] / mx) * 100;
+            return (
+              <div key={r.yr} style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end" }}>
+                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)) }}>
+                  <span style={{ position: "absolute", top: -15, left: 0, right: 0, textAlign: "center", ...mono, fontSize: "0.55rem", color: muted }}>{r[k].toFixed(2)}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: "flex", gap: 6, marginTop: 4 }}>{rows.map(r => <span key={r.yr} style={{ flex: 1, textAlign: "center", ...mono, fontSize: "0.55rem", color: faint }}>{r.yr}</span>)}</div>
+        <div style={{ fontSize: "0.78rem", color: muted, marginTop: "0.8rem", lineHeight: 1.5 }}>{s.effNote[k](rows[0].yr, Math.round(hr0), Math.round(hr1))}</div>
+      </div>
+    );
+  };
+
+  return (
+    <Band id="engine" bg={C.ink} color={C.bg}>
+      <Kicker color="#E0574D">{s.engineKicker}</Kicker>
+      <BigTitle>{s.engineTitle}</BigTitle>
+
+      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)", gap: "3rem", alignItems: "center" }}>
+        <div>
+          <div style={{ ...mono, fontSize: "0.62rem", color: muted, letterSpacing: "0.12em" }}>FTP</div>
+          <div style={{ ...mono, fontSize: "clamp(2.2rem,5vw,3.4rem)", marginTop: "0.5rem" }}>{last.ftp} W</div>
+          <div style={{ fontSize: "0.85rem", color: muted, marginTop: "0.4rem" }}>{s.ftpSince(pct, first.date)} · {pts.length} {s.tests}</div>
+        </div>
+        <div style={{ position: "relative" }}>
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }}>
+            {[260, 280, 300, 320, 340].map(v => <g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke={line} strokeWidth="1" /><text x={pl - 6} y={Y(v) + 3} fill={faint} fontSize="9" textAnchor="end" fontFamily="IBM Plex Mono">{v}</text></g>)}
+            {yrs.filter(y => X(y) < W - 30).map(y => <text key={y} x={X(y)} y={H - 6} fill={faint} fontSize="9" fontFamily="IBM Plex Mono">{y}</text>)}
+            <path d={d} fill="none" stroke="#E0574D" strokeWidth="2.2" />
+            {pts.map((p, i) => (
+              <g key={i} onPointerEnter={() => setHov(i)} onPointerLeave={() => setHov(null)} style={{ cursor: "default" }}>
+                <circle cx={X(p.t)} cy={Y(p.ftp)} r="9" fill="transparent" />
+                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === i ? 4.5 : 3} fill={p === peak || p === last ? "#E0574D" : C.ink} stroke="#E0574D" strokeWidth="1.5" />
+              </g>
+            ))}
+            {hov != null && (() => { const p = pts[hov]; const x = Math.min(X(p.t), W - 90); return (
+              <g><rect x={x - 4} y={Y(p.ftp) - 30} width="88" height="20" fill={C.bg} /><text x={x + 2} y={Y(p.ftp) - 16} fill={C.ink} fontSize="10" fontFamily="IBM Plex Mono">{p.date} · {p.ftp} W</text></g>
+            ); })()}
+          </svg>
+        </div>
+      </div>
+
+      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "3rem", marginTop: "3.5rem" }}>
+        {effCard("bike_wpb", s.effBike, s.effBikeU, "#E0574D", "bike_hr")}
+        {effCard("run_mpb", s.effRun, s.effRunU, "#9DBE84", "run_hr")}
+      </div>
+      <div style={{ ...mono, fontSize: "0.55rem", color: faint, marginTop: "1rem" }}>{s.effMethod}</div>
+
+      <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: muted, margin: "3.5rem 0 1rem" }}>{s.benchTitle}</div>
+      <BenchList lang={lang} dark skip={["ftp"]} />
+    </Band>
+  );
+}
+
+const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "engine", "progression", "geography"];
 
 export default function App() {
   const [hero, setHero] = useState(null);
@@ -2780,8 +2879,8 @@ export default function App() {
       <RoadSection lang={lang} />
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
-      <EngineSection lang={lang} path={path} />
-      <NumbersSection lang={lang} unitSystem={unitSystem} />
+      <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />
+      <EngineSection lang={lang} />
 
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
 
