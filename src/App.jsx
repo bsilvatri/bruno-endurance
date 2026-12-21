@@ -1959,7 +1959,7 @@ const S = {
     ],
     weekKicker: "THIS WEEK", weekTitle: "The practice, in progress.",
     weekSub: "Seven days at a time. Pick a session to see it lap by lap.",
-    rest: "rest", restFor: "rest", profileNote: "bar width = time · height = effort · colour = heart rate", colDist: "DISTANCE", colTime: "TIME", colPace: "PACE", colPace100: "PACE /100M", colPower: "POWER", colHr: "HEART RATE  min · avg · max", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
+    rest: "rest", restFor: "rest", profileNote: "bar width = time · height = effort · colour = heart rate", colDist: "DISTANCE", colTime: "TIME", colPace: "PACE", colPace100: "PACE /100M", colPower: "POWER", colSpeed: "SPEED", colElev: "ELEV. GAIN", colHr: "HEART RATE  min · avg · max", noLaps: "No lap data for this session.", earlier: "earlier", later: "later", logTitle: "From the training log.",
     avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
     seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
     showAll: n => `+ ${n} more seasons ↓`, showLess: "show fewer ↑", best: "best",
@@ -1986,7 +1986,7 @@ const S = {
     ],
     weekKicker: "ESTA SEMANA", weekTitle: "A prática, em andamento.",
     weekSub: "Sete dias por vez. Escolha um treino para vê-lo volta a volta.",
-    rest: "descanso", restFor: "descanso", profileNote: "largura = tempo · altura = esforço · cor = frequência cardíaca", colDist: "DISTÂNCIA", colTime: "TEMPO", colPace: "PACE", colPace100: "PACE /100M", colPower: "POTÊNCIA", colHr: "FREQ. CARDÍACA  mín · méd · máx", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
+    rest: "descanso", restFor: "descanso", profileNote: "largura = tempo · altura = esforço · cor = frequência cardíaca", colDist: "DISTÂNCIA", colTime: "TEMPO", colPace: "PACE", colPace100: "PACE /100M", colPower: "POTÊNCIA", colSpeed: "VELOCIDADE", colElev: "GANHO ELEV.", colHr: "FREQ. CARDÍACA  mín · méd · máx", noLaps: "Sem dados de voltas para este treino.", earlier: "anterior", later: "seguinte", logTitle: "Do diário de treino.",
     avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
     seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
     showAll: n => `+ ${n} temporadas ↓`, showLess: "mostrar menos ↑", best: "melhor",
@@ -2138,13 +2138,15 @@ function LapView({ a, laps, unitSystem, s }) {
             <th style={head}>#</th><th style={head}>{swim ? s.colDist : bike ? s.colTime : s.colDist}</th>
             {!bike && <th style={head}>{s.colTime}</th>}
             <th style={head}>{swim ? s.colPace100 : bike ? s.colPower : s.colPace}</th>
-            <th style={{ ...head, width: "38%" }}>{s.colHr}</th>
+            {bike && <th style={head}>{s.colSpeed}</th>}
+            {!swim && <th style={head}>{s.colElev}</th>}
+            <th style={{ ...head, width: swim ? "38%" : "32%" }}>{s.colHr}</th>
             <th style={{ ...head, textAlign: "right", paddingRight: 0 }}>{cadUnit}</th>
           </tr></thead>
           <tbody>
             {work.map(l => {
               if (l.is_rest) return (
-                <tr key={l.lap_index}><td colSpan={6} style={{ ...cell, color: C.faint, fontSize: "0.62rem", padding: "0.3rem 0", fontStyle: "italic", fontFamily: F.body }}>{s.restFor} {mmss(l.moving_time)}</td></tr>
+                <tr key={l.lap_index}><td colSpan={8} style={{ ...cell, color: C.faint, fontSize: "0.62rem", padding: "0.3rem 0", fontStyle: "italic", fontFamily: F.body }}>{s.restFor} {mmss(l.moving_time)}</td></tr>
               );
               n += 1;
               const has = l.min_hr && l.max_hr && l.avg_hr;
@@ -2155,7 +2157,9 @@ function LapView({ a, laps, unitSystem, s }) {
                   <td style={{ ...cell, fontWeight: 500 }}>{what(l)}</td>
                   {!bike && <td style={cell}>{mmss(l.moving_time)}</td>}
                   <td style={cell}>{effort(l)}</td>
-                  <td style={{ ...cell, width: "38%" }}>
+                  {bike && <td style={cell}>{l.average_speed ? (imp ? `${(l.average_speed * 2.23694).toFixed(1)} mph` : `${(l.average_speed * 3.6).toFixed(1)} km/h`) : "—"}</td>}
+                  {!swim && <td style={cell}>{l.elevation_gain != null ? (imp ? `${Math.round(l.elevation_gain * 3.28084)} ft` : `${Math.round(l.elevation_gain)} m`) : <span style={{ color: C.faint }}>—</span>}</td>}
+                  <td style={{ ...cell, width: swim ? "38%" : "32%" }}>
                     {has ? (
                       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
                         <span style={{ color: C.faint, fontSize: "0.62rem", width: 22, textAlign: "right" }}>{l.min_hr}</span>
