@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, createContext, useContext } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo, Fragment, createContext, useContext } from "react";
 import "./App.css";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis } from "recharts";
 
@@ -69,7 +69,7 @@ const T = {
     swimPaceDist: "Pace Distribution (min/100m)", swimPaceDistSub: "swim pace buckets",
     hrZones: "Heart Rate Zones",
     indoorOutdoor: "Indoor vs Outdoor",
-    progressionSub: "i take rest days, but not by choice.",
+    progressionSub: "Every square is a day. The darker it is, the more the practice asked.",
     geoSub: "i get around.",
     gpsActivities: "GPS ACTIVITIES", uniqueLocations: "UNIQUE LOCATIONS",
     countries: "COUNTRIES", continents: "CONTINENTS",
@@ -131,7 +131,7 @@ const T = {
     swimPaceDist: "Distribuição de Pace (min/100m)", swimPaceDistSub: "faixas de pace na natação",
     hrZones: "Zonas de Frequência Cardíaca",
     indoorOutdoor: "Indoor vs Outdoor",
-    progressionSub: "tiro dias de descanso, mas não por vontade.",
+    progressionSub: "Cada quadrado é um dia. Quanto mais escuro, mais a prática pediu.",
     geoSub: "eu dou voltas pelo mundo.",
     gpsActivities: "ATIVIDADES GPS", uniqueLocations: "LOCAIS ÚNICOS",
     countries: "PAÍSES", continents: "CONTINENTES",
@@ -1170,7 +1170,7 @@ function CountryList({
   );
 }
 
-function GeoSection() {
+function GeoSection({ onCountries }) {
   const lang = useLang();
   const containerRef = useRef(null);
   const mapRef       = useRef(null);
@@ -1334,6 +1334,7 @@ function GeoSection() {
   // Derived stats
   const totalGps  = clusters.reduce((s,c) => s+c.count, 0);
   const countries  = [...new Set(named.map(n => n.country))].sort();
+  useEffect(() => { if (countries.length) onCountries?.(countries.length); }, [countries.length]);
   const continents = [...new Set(named.map(n => n.continent).filter(c => c !== "?"))];
   const availConts = ["ALL", ...Object.keys(CONT).filter(k => continents.includes(k))];
   const filtered   = contFilter === "ALL" ? named : named.filter(n => n.continent === contFilter);
@@ -1853,12 +1854,10 @@ function ProgressionSection() {
 
   return (
     <section id="progression" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
-      <Divider />
-      <SectionNum n={4} />
-      <h2 style={{ fontFamily:F.heading, fontSize:"clamp(2rem,5vw,3.5rem)", fontWeight:800, color:C.ink, margin:"0 0 0.5rem", lineHeight:0.9, letterSpacing:"-1px" }}>
-        {T[lang].sectionProg}
-      </h2>
-      <div style={{ fontFamily:F.mono, fontSize:"0.58rem", color:C.faint, marginBottom:"1.5rem" }}>{T[lang].progressionSub}</div>
+      <div style={{ height: "5rem" }} />
+      <Kicker>{T[lang].sectionProg}</Kicker>
+      <BigTitle mb="0.75rem">{lang==="pt" ? "Cada dia que apareceu." : "Every day that showed up."}</BigTitle>
+      <div style={{ fontSize:"0.9rem", color:C.muted, marginBottom:"1.5rem" }}>{T[lang].progressionSub}</div>
       <div style={{ display:"flex", gap:"0.4rem", marginBottom:"1.5rem", flexWrap:"wrap" }}>
         {YEARS.map(y => <SubTab key={y} label={y} active={period===y} onClick={()=>setPeriod(y)} />)}
       </div>
@@ -1941,6 +1940,319 @@ function ActivityInfoIcon() {
 }
 
 /* ─── MAIN APP ─── */
+/* ─── v2 STRUCTURE: story-first sections ─── */
+const S = {
+  en: {
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE PATH", "THE WORLD"],
+    kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
+    dayOn: n => <>Day {n}<br />on the path.</>,
+    intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
+    streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
+    roadKicker: "THE ROAD", roadTitle: "From rock bottom to Ironman.",
+    road: [
+      { when: "2019", title: "Rock bottom", text: "One run logged all year." },
+      { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 293 days trained." },
+      { when: "2023", title: "Run PR", text: "1:25:14 half marathon off the bike in Cascais." },
+      { when: "2025", title: "World Championship", text: "70.3 Worlds, Marbella." },
+      { when: "APR 2026", title: "4:18:09", text: "70.3 best, Brasília.", hi: true },
+      { when: "MAY 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
+    ],
+    weekKicker: "THIS WEEK", weekTitle: "The practice, in progress.",
+    weekSub: "The last seven days, session by session. Pick one to see its numbers.",
+    rest: "rest", lapsSoon: "Lap-by-lap summaries arrive with the training log.",
+    avgHr: "avg HR", maxHr: "max HR", power: "avg power", np: "NP", pace: "pace", speed: "speed", elev: "climb",
+    seasonsKicker: "SEASONS", seasonsTitle: "Race days, year by year.",
+    showAll: n => `+ ${n} more seasons ↓`, showLess: "show fewer ↑", best: "best",
+    engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
+    ftpSince: (p, d) => `+${p}% since ${d}`, hoursLabel: "HOURS PER YEAR · SWIM / BIKE / RUN",
+    swim: "swim", bike: "bike", run: "run",
+    days: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+    sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
+  },
+  pt: {
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "O CAMINHO", "O MUNDO"],
+    kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
+    dayOn: n => <>Dia {n}<br />no caminho.</>,
+    intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
+    streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
+    roadKicker: "A ESTRADA", roadTitle: "Do fundo do poço ao Ironman.",
+    road: [
+      { when: "2019", title: "Fundo do poço", text: "Uma corrida registrada no ano inteiro." },
+      { when: "2022", title: "Primeiro 70.3", text: "Cascais, 4:48:04. 293 dias de treino." },
+      { when: "2023", title: "PR na corrida", text: "Meia maratona em 1:25:14 após o pedal, em Cascais." },
+      { when: "2025", title: "Mundial", text: "Mundial 70.3, Marbella." },
+      { when: "ABR 2026", title: "4:18:09", text: "Melhor 70.3, Brasília.", hi: true },
+      { when: "MAI 2026", title: "Ironman", text: "IM Brasil, 9:13:05.", hi: true },
+    ],
+    weekKicker: "ESTA SEMANA", weekTitle: "A prática, em andamento.",
+    weekSub: "Os últimos sete dias, treino a treino. Escolha um para ver os números.",
+    rest: "descanso", lapsSoon: "Os resumos volta a volta chegam com o diário de treino.",
+    avgHr: "FC média", maxHr: "FC máx", power: "potência média", np: "NP", pace: "pace", speed: "velocidade", elev: "subida",
+    seasonsKicker: "TEMPORADAS", seasonsTitle: "Dias de prova, ano a ano.",
+    showAll: n => `+ ${n} temporadas ↓`, showLess: "mostrar menos ↑", best: "melhor",
+    engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
+    ftpSince: (p, d) => `+${p}% desde ${d}`, hoursLabel: "HORAS POR ANO · NATAÇÃO / BIKE / CORRIDA",
+    swim: "natação", bike: "bike", run: "corrida",
+    days: ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"],
+    sport: { Swim: "Natação", Ride: "Pedal", VirtualRide: "Rolo", Run: "Corrida", Workout: "Treino", WeightTraining: "Força", Walk: "Caminhada" },
+  },
+};
+
+const Kicker = ({ children, color = C.green }) => (
+  <div style={{ fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.2em", color }}>{children}</div>
+);
+const BigTitle = ({ children, mb = "2.5rem" }) => (
+  <h2 style={{ fontFamily: F.heading, fontSize: "clamp(1.8rem,4vw,2.75rem)", fontWeight: 700, lineHeight: 1.15, margin: `0.4rem 0 ${mb}` }}>{children}</h2>
+);
+const Band = ({ id, bg, color, children, pad = "5rem" }) => (
+  <section id={id} style={{ scrollMarginTop: 50, background: bg, color }}>
+    <div className="m-band" style={{ maxWidth: 980, margin: "0 auto", padding: `${pad} 2rem` }}>{children}</div>
+  </section>
+);
+
+const fmtDur = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`; };
+const fmtPace = (secPer, unit) => { const m = Math.floor(secPer / 60), x = Math.round(secPer % 60); return `${m}'${String(x).padStart(2, "0")}"${unit}`; };
+const isSwim = t => t === "Swim";
+const isBike = t => t === "Ride" || t === "VirtualRide";
+const isRun = t => t === "Run";
+
+function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
+  const s = S[lang];
+  const stats = [
+    { v: path?.streak, l: s.streak },
+    { v: finishes, l: s.finishes },
+    countries ? { v: countries, l: s.countries } : { v: sessions, l: s.sessions },
+  ];
+  return (
+    <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
+      <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg, padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "2rem" }}>
+        <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "7.5rem", lineHeight: 1, writingMode: "vertical-rl", whiteSpace: "nowrap", alignSelf: "flex-end", flex: "0 0 auto", height: "2.05em" }}>修行</div>
+        <nav className="m-desktop-only" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          {s.nav.map((label, i) => (
+            <button key={label} onClick={() => goto(V2_NAV_IDS[i])} style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: C.bg }}>{label}</button>
+          ))}
+        </nav>
+      </div>
+      <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", flexDirection: "column", justifyContent: "center", gap: "1.6rem" }}>
+        <Kicker>{s.kicker}</Kicker>
+        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 800, lineHeight: 0.95, margin: 0 }}>
+          {s.dayOn(path ? path.days.toLocaleString("en-US") : "…")}
+        </h1>
+        <p style={{ margin: 0, maxWidth: 540, fontSize: "1.05rem", lineHeight: 1.6, color: C.dim }}>{s.intro}</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", fontFamily: F.mono }}>
+          {stats.map(x => (
+            <div key={x.l}><div style={{ fontSize: "2rem" }}>{x.v == null ? "—" : x.v.toLocaleString("en-US")}</div><div style={{ fontSize: "0.7rem", color: C.muted }}>{x.l}</div></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RoadSection({ lang }) {
+  const s = S[lang];
+  return (
+    <Band id="road">
+      <Kicker>{s.roadKicker}</Kicker>
+      <BigTitle mb="1.25rem">{s.roadTitle}</BigTitle>
+      <p style={{ maxWidth: 640, margin: "0 0 3rem", fontSize: "0.95rem", lineHeight: 1.8, color: C.dim }}>{T[lang].foreword[0]}</p>
+      <div className="m-road" style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(6, minmax(0,1fr))", gap: "1.25rem" }}>
+        <div className="m-road-line" style={{ position: "absolute", left: 0, right: 0, top: 9, height: 2, background: C.ink }} />
+        {s.road.map(m => (
+          <div key={m.when} style={{ position: "relative" }}>
+            <div style={{ width: 20, height: 20, borderRadius: "50%", boxSizing: "border-box", background: m.hi ? C.green : C.bg, border: `2px solid ${m.hi ? C.green : C.ink}` }} />
+            <div style={{ fontFamily: F.mono, fontSize: "0.72rem", marginTop: "1rem" }}>{m.when}</div>
+            <div style={{ fontFamily: F.heading, fontSize: "1.15rem", fontWeight: 700, marginTop: "0.25rem" }}>{m.title}</div>
+            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem", lineHeight: 1.5 }}>{m.text}</div>
+          </div>
+        ))}
+      </div>
+      <p style={{ margin: "3rem 0 0", fontFamily: F.heading, fontSize: "1.1rem", color: C.green }}>{T[lang].foreword[3]}</p>
+    </Band>
+  );
+}
+
+function sessionLines(a, s, unitSystem) {
+  const imp = unitSystem === "imperial";
+  const km = a.distance / 1000;
+  const dist = isSwim(a.sport_type) ? `${Math.round(a.distance).toLocaleString("en-US")} m`
+    : imp ? `${(km * 0.621371).toFixed(1)} mi` : `${km.toFixed(1)} km`;
+  const out = [];
+  if (a.distance > 0) out.push([dist, fmtDur(a.moving_time)]); else out.push([fmtDur(a.moving_time), ""]);
+  if (a.distance > 0 && isSwim(a.sport_type)) out.push([s.pace, fmtPace(a.moving_time / (a.distance / 100), "/100m")]);
+  if (a.distance > 0 && isRun(a.sport_type)) out.push([s.pace, imp ? fmtPace(a.moving_time / (km * 0.621371), "/mi") : fmtPace(a.moving_time / km, "/km")]);
+  if (a.distance > 0 && isBike(a.sport_type)) out.push([s.speed, imp ? `${(a.average_speed * 2.23694).toFixed(1)} mph` : `${(a.average_speed * 3.6).toFixed(1)} km/h`]);
+  if (a.average_watts) out.push([s.power, `${Math.round(a.average_watts)} W${a.weighted_average_watts ? ` · ${s.np} ${Math.round(a.weighted_average_watts)} W` : ""}`]);
+  if (a.average_heartrate) out.push([s.avgHr, `${Math.round(a.average_heartrate)} bpm`]);
+  if (a.max_heartrate) out.push([s.maxHr, `${Math.round(a.max_heartrate)} bpm`]);
+  if (a.total_elevation_gain > 30 && !isSwim(a.sport_type)) out.push([s.elev, imp ? `${Math.round(a.total_elevation_gain * 3.28084)} ft` : `${Math.round(a.total_elevation_gain)} m`]);
+  return out;
+}
+
+function WeekSection({ lang, unitSystem }) {
+  const s = S[lang];
+  const [acts, setActs] = useState(null);
+  const [sel, setSel] = useState(null);
+  // last 7 calendar days, in Bruno's local time (start_date_local is stored as local wall time in UTC)
+  const days = useMemo(() => {
+    const today = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today); d.setDate(today.getDate() - 6 + i);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    });
+  }, []);
+  useEffect(() => {
+    q(`activities?select=id,name,sport_type,start_date_local,distance,moving_time,average_speed,average_heartrate,max_heartrate,average_watts,weighted_average_watts,total_elevation_gain&start_date_local=gte.${days[0]}T00:00:00Z&order=start_date_local.asc`)
+      .then(d => {
+        const list = safe(d);
+        setActs(list);
+        if (list.length) setSel(list[list.length - 1].id);
+      });
+  }, [days]);
+  const byDay = d => (acts || []).filter(a => a.start_date_local.slice(0, 10) === d);
+  const cur = (acts || []).find(a => a.id === sel);
+  const label = a => s.sport[a.sport_type] || a.sport_type;
+  const short = a => {
+    const km = a.distance / 1000;
+    if (!a.distance) return label(a);
+    if (isSwim(a.sport_type)) return `${label(a)} ${km.toFixed(1)} km`;
+    return `${label(a)} ${unitSystem === "imperial" ? (km * 0.621371).toFixed(0) + " mi" : (km < 10 ? km.toFixed(1) : km.toFixed(0)) + " km"}`;
+  };
+  return (
+    <Band id="week" bg={C.surface}>
+      <Kicker>{s.weekKicker}</Kicker>
+      <BigTitle mb="0.75rem">{s.weekTitle}</BigTitle>
+      <p style={{ margin: "0 0 2.5rem", fontSize: "0.9rem", color: C.muted }}>{s.weekSub}</p>
+      <div className="m-week" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: "0.6rem" }}>
+        {days.map(d => {
+          const list = byDay(d);
+          const dt = new Date(d + "T12:00:00");
+          const on = list.some(a => a.id === sel);
+          return (
+            <div key={d} style={{ background: on ? C.ink : C.bg, color: on ? C.bg : C.ink, padding: "0.8rem", minHeight: 130, display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              <div style={{ fontFamily: F.mono, fontSize: "0.6rem", color: on ? "#BDB5A6" : C.muted }}>{s.days[dt.getDay()]} {dt.getDate()}</div>
+              {list.length === 0 && <div style={{ fontSize: "0.72rem", color: on ? "#BDB5A6" : C.faint, fontStyle: "italic" }}>{s.rest}</div>}
+              {list.map(a => (
+                <button key={a.id} onClick={() => setSel(a.id)} style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", color: "inherit", fontFamily: F.body }}>
+                  <div style={{ fontWeight: 600, fontSize: "0.8rem", textDecoration: a.id === sel ? "underline" : "none", textDecorationColor: C.green, textUnderlineOffset: 3 }}>{short(a)}</div>
+                  <div style={{ fontSize: "0.68rem", color: on ? "#BDB5A6" : C.muted, marginTop: 2 }}>{fmtDur(a.moving_time)}</div>
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      {cur && (
+        <div style={{ marginTop: "1.25rem", background: C.bg, padding: "1.6rem", display: "flex", flexWrap: "wrap", gap: "2rem" }}>
+          <div style={{ flex: "0 0 220px" }}>
+            <div style={{ fontFamily: F.heading, fontSize: "1.35rem", fontWeight: 700 }}>
+              {s.days[new Date(cur.start_date_local.slice(0, 10) + "T12:00:00").getDay()].charAt(0) + s.days[new Date(cur.start_date_local.slice(0, 10) + "T12:00:00").getDay()].slice(1).toLowerCase()} {Number(cur.start_date_local.slice(8, 10))} · {label(cur)}
+            </div>
+            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem" }}>{cur.name}</div>
+          </div>
+          <div style={{ flex: "1 1 380px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: "1.5rem", rowGap: "0.35rem", fontFamily: F.mono, fontSize: "0.8rem" }}>
+              {sessionLines(cur, s, unitSystem).map(([k, v]) => (
+                <Fragment key={k}><span style={{ color: C.muted }}>{k}</span><span>{v}</span></Fragment>
+              ))}
+            </div>
+            <div style={{ marginTop: "1rem", fontFamily: F.mono, fontSize: "0.62rem", color: C.faint }}>{s.lapsSoon}</div>
+          </div>
+        </div>
+      )}
+    </Band>
+  );
+}
+
+function SeasonsSection({ lang, races }) {
+  const s = S[lang];
+  const [all, setAll] = useState(false);
+  const fmt = t => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
+  const short = n => n.replace(/^(IM70\.3|Ironman 70\.3)\s+/i, "").replace(/^Challenge\s+/i, "");
+  const kind = r => r.distance === "140.6" ? "140.6" : /challenge/i.test(r.name) ? "Challenge" : "70.3";
+  const halfs = races.filter(r => r.status === "fin" && r.distance !== "140.6" && r.finish);
+  const bestId = halfs.length ? halfs.reduce((a, b) => (b.finish < a.finish ? b : a)).race_date : null;
+  const years = [...new Set(races.map(r => r.race_date.slice(0, 4)))].sort().reverse();
+  const shown = all ? years : years.slice(0, 2);
+  return (
+    <Band id="seasons">
+      <Kicker>{s.seasonsKicker}</Kicker>
+      <BigTitle>{s.seasonsTitle}</BigTitle>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
+        {shown.map((y, yi) => (
+          <div key={y} className="m-season" style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "flex-start" }}>
+            <div style={{ flex: "0 0 110px", fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 800, lineHeight: 1, color: yi === 0 ? C.ink : C.faint }}>{y}</div>
+            <div className="m-season-grid" style={{ flex: "1 1 560px", display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: "0.75rem" }}>
+              {races.filter(r => r.race_date.startsWith(y)).map(r => {
+                const fin = r.status === "fin";
+                const best = r.race_date === bestId;
+                const mon = new Date(r.race_date + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { month: "short" }).replace(".", "");
+                return (
+                  <div key={r.race_date} style={{ borderTop: `3px ${fin ? "solid" : "dashed"} ${best ? C.green : fin ? C.ink : C.faint}`, paddingTop: "0.6rem" }}>
+                    <div style={{ fontSize: "0.78rem", fontWeight: 600, color: fin ? C.ink : C.muted }}>{r.distance === "140.6" ? r.name : short(r.name)}{!r.official && <span title={T[lang].unofficialNote} style={{ color: C.faint }}> *</span>}</div>
+                    <div style={{ fontFamily: F.mono, fontSize: "1.1rem", marginTop: "0.2rem", color: best ? C.green : fin ? C.ink : C.muted }}>{fin ? fmt(r.finish) : r.status.toUpperCase()}</div>
+                    <div style={{ fontSize: "0.66rem", color: C.muted }}>{kind(r)} · {mon}{best ? ` · ${s.best}` : ""}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {years.length > 2 && (
+          <button onClick={() => setAll(a => !a)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: F.mono, fontSize: "0.7rem", color: C.muted }}>
+            {all ? s.showLess : s.showAll(years.length - 2)}
+          </button>
+        )}
+        <div style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].dnfNote}{races.some(r => !r.official) && <><br />* {T[lang].unofficialNote}</>}</div>
+      </div>
+    </Band>
+  );
+}
+
+function EngineSection({ lang, path }) {
+  const s = S[lang];
+  const first = FTP_DATA[0], last = FTP_DATA[FTP_DATA.length - 1];
+  const pct = Math.round((last.ftp / first.ftp - 1) * 100);
+  const years = (path?.yearly || []).map(y => ({ ...y, swim: y.swim || 0, bike: y.bike || 0, run: y.run || 0 }))
+    .map(y => ({ ...y, total: y.swim + y.bike + y.run })).filter(y => y.total >= 20);
+  const max = Math.max(1, ...years.map(y => y.total));
+  const COL = { swim: "#7FA7C9", bike: C.bg, run: "#E0574D" };
+  return (
+    <Band id="engine" bg={C.ink} color={C.bg}>
+      <Kicker color="#E0574D">{s.engineKicker}</Kicker>
+      <BigTitle>{s.engineTitle}</BigTitle>
+      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "3rem" }}>
+        <div>
+          <div style={{ fontFamily: F.mono, fontSize: "0.62rem", color: "#BDB5A6", letterSpacing: "0.12em" }}>FTP</div>
+          <div style={{ fontFamily: F.mono, fontSize: "clamp(2.2rem,5vw,3.4rem)", marginTop: "0.5rem" }}>{first.ftp} → {last.ftp} W</div>
+          <div style={{ fontSize: "0.85rem", color: "#BDB5A6", marginTop: "0.4rem" }}>{s.ftpSince(pct, first.date)}</div>
+        </div>
+        <div>
+          <div style={{ fontFamily: F.mono, fontSize: "0.62rem", color: "#BDB5A6", letterSpacing: "0.12em" }}>{s.hoursLabel}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginTop: "1rem", fontFamily: F.mono, fontSize: "0.7rem" }}>
+            {years.map(y => (
+              <div key={y.yr} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }} title={`${s.swim} ${y.swim}h · ${s.bike} ${y.bike}h · ${s.run} ${y.run}h`}>
+                <span style={{ width: 36 }}>{y.yr}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", height: 12, width: `${(y.total / max) * 100}%` }}>
+                    {["swim", "bike", "run"].map(k => <div key={k} style={{ flex: y[k], background: COL[k] }} />)}
+                  </div>
+                </div>
+                <span style={{ width: 44, textAlign: "right" }}>{y.total}h</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: "1rem", marginTop: "0.9rem", fontFamily: F.mono, fontSize: "0.6rem", color: "#BDB5A6" }}>
+            {["swim", "bike", "run"].map(k => <span key={k}><span style={{ display: "inline-block", width: 8, height: 8, background: COL[k], marginRight: 5 }} />{s[k]}</span>)}
+          </div>
+        </div>
+      </div>
+    </Band>
+  );
+}
+
+const V2_NAV_IDS = ["road", "week", "seasons", "engine", "progression", "geography"];
+
 export default function App() {
   const [hero, setHero] = useState(null);
   const [sports, setSports] = useState(null);
@@ -1951,9 +2263,12 @@ export default function App() {
   const [statsTab, setStatsTab] = useState("all");
   const [unitSystem, setUnitSystem] = useState("metric");
   const [lang, setLang] = useState("en");
-  const NAV_IDS = ["about", "notable", "stats", "progression", "geography", "recent"];
+  const NAV_IDS = V2_NAV_IDS;
   const [active, setActive] = useScrollSpy(NAV_IDS);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [path, setPath] = useState(null);
+  const [races, setRaces] = useState([]);
+  const [countryCount, setCountryCount] = useState(null);
 
   const acts = useCountUp(hero?.total_activities || 0);
   const km = useCountUp(hero?.total_km || 0);
@@ -1965,6 +2280,8 @@ export default function App() {
     Promise.all([rpc("get_hero_stats"), rpc("get_sport_totals")]).then(([h, s]) => {
       setHero(h); setSports(s);
     });
+    rpc("get_path_stats").then(p => { if (p && p.days) setPath(p); });
+    q("races?select=*&order=race_date.asc").then(d => setRaces(safe(d)));
     fetch(`${SB_URL}/rest/v1/activities?select=start_date_local&order=start_date_local.desc&limit=1`, { headers: SBH })
       .then(r => r.json()).then(d => { if (d[0]?.start_date_local) setLastSync(new Date(d[0].start_date_local)); });
     // Calculate rest days for current year
@@ -1995,13 +2312,13 @@ export default function App() {
       {/* NAV */}
       <nav className="m-nav" style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(237,232,220,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem", height: 50 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-          <span style={{ fontFamily: F.heading, fontSize: "0.9rem", fontWeight: 800, color: C.green, letterSpacing: "0.02em" }}>BRUNO S.</span>
+          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修</span> BRUNO SILVA</span>
           {lastSync && <span className="m-nav-brand-sync" style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].synced(fmtSync(lastSync)).slice(2)}</span>}
         </div>
         <div className="m-nav-buttons m-desktop-only" style={{ display: "flex", gap: "2rem" }}>
           {NAV_IDS.map((id, i) => (
             <button key={id} onClick={() => goto(id)} style={{ background: "none", border: "none", borderBottom: `1.5px solid ${active === id ? C.green : "transparent"}`, padding: "4px 0", cursor: "pointer", fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.15em", textTransform: "uppercase", color: active === id ? C.green : C.muted, transition: "all 0.15s" }}>
-              {T[lang].nav[NAV_IDS.indexOf(id)]}
+              {S[lang].nav[NAV_IDS.indexOf(id)]}
             </button>
           ))}
         </div>
@@ -2021,124 +2338,30 @@ export default function App() {
         <div className="m-mobile-menu" style={{ position: "fixed", top: 50, left: 0, right: 0, background: "rgba(237,232,220,0.98)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, padding: "1rem", zIndex: 99, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           {NAV_IDS.map((id, i) => (
             <button key={id} onClick={() => { goto(id); setMobileNavOpen(false); }} style={{ background: "none", border: "none", textAlign: "left", padding: "0.5rem 0", cursor: "pointer", fontFamily: F.mono, fontSize: "0.75rem", letterSpacing: "0.15em", textTransform: "uppercase", color: active === id ? C.green : C.ink }}>
-              {T[lang].nav[NAV_IDS.indexOf(id)]}
+              {S[lang].nav[NAV_IDS.indexOf(id)]}
             </button>
           ))}
         </div>
       )}
 
+      <SplitHero lang={lang} path={path} finishes={races.filter(r => r.status === "fin").length || null} countries={countryCount} sessions={hero?.total_activities} goto={goto} />
+      <RoadSection lang={lang} />
+      <WeekSection lang={lang} unitSystem={unitSystem} />
+      <SeasonsSection lang={lang} races={races} />
+      <EngineSection lang={lang} path={path} />
+
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
 
-        {/* HERO */}
-        <section style={{ padding: "5rem 0 3rem", textAlign: "center" }}>
-          <h1 style={{ fontFamily: F.heading, fontSize: "clamp(5rem,15vw,10rem)", fontWeight: 800, color: C.ink, lineHeight: 1, letterSpacing: "0", margin: "0 0 1rem" }}>
-            修行
-          </h1>
-          <div style={{ fontFamily: F.body, fontSize: "0.9rem", color: C.muted, lineHeight: 1.8, marginBottom: "2.5rem", maxWidth: "520px", margin: "0 auto 2.5rem", textAlign: "center", fontStyle: "italic" }}>
-            {T[lang].motto}
-          </div>
-
-          <div className="m-hero-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", border: `1px solid ${C.border}` }}>
-            {[
-              { val: acts, label: T[lang].activities, sub: restDays !== null ? T[lang].restDaysIn(restDays, new Date().getFullYear()) : null, showInfo: true },
-              { val: unitSystem==="imperial" ? Math.round(km*0.621371) : km, label: unitSystem==="imperial" ? T[lang].miles : T[lang].kilometers, sub: hero ? T[lang].lapsEarth((hero.total_km/40075).toFixed(2)) : null },
-              { val: hrs, label: T[lang].hours, sub: hero ? T[lang].fullDays((hero.total_hours/24).toFixed(0)) : null },
-              { val: unitSystem==="imperial" ? Math.round(elev*3.28084) : elev, label: unitSystem==="imperial" ? T[lang].ftClimbed : T[lang].mClimbed, sub: hero ? T[lang].everests((hero.total_elevation/3500).toFixed(1)) : null, last: true },
-            ].map(({ val, label, sub, last }) => (
-              <div key={label} style={{ padding: "1.25rem 1rem", textAlign: "center", borderRight: last ? "none" : `1px solid ${C.border}` }}>
-                <div style={{ fontFamily: F.mono, fontSize: "clamp(1.6rem,2.5vw,2.2rem)", fontWeight: 800, color: C.green, letterSpacing: "-1px", lineHeight: 1 }}>
-                  {val.toLocaleString()}
-                </div>
-                <div style={{ fontFamily: F.mono, fontSize: "0.5rem", letterSpacing: "0.15em", color: C.muted, margin: "0.35rem 0", display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
-                    {label}
-                    {label === "ACTIVITIES" && <ActivityInfoIcon />}
-                  </div>
-                {sub && <div style={{ fontFamily: F.body, fontSize: "0.65rem", color: C.faint, lineHeight: 1.4 }}>{sub}</div>}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* FOREWORD */}
-        <section id="about" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
-          <Divider />
-          <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-            <div aria-hidden="true" style={{ fontFamily: F.heading, fontSize: "2.4rem", fontWeight: 700, lineHeight: 1, color: C.green, marginBottom: "0.75rem" }}>一</div>
-            <h2 style={{ fontFamily: F.heading, fontSize: "1.1rem", fontWeight: 700, letterSpacing: "0.2em", color: C.ink, margin: 0 }}>{T[lang].forewordTitle}</h2>
-          </div>
-          <div style={{ maxWidth: 480, margin: "0 auto" }}>
-            {T[lang].foreword.slice(0,3).map((p, i) => (
-              <p key={i} style={{ fontFamily: F.body, fontSize: "0.9rem", lineHeight: 1.8, color: C.dim, marginBottom: "1.2rem", fontWeight: 400 }}>{p}</p>
-            ))}
-            <p style={{ fontFamily: F.body, fontSize: "0.875rem", lineHeight: 1.8, color: C.green, fontStyle: "italic", marginBottom: "2rem", fontWeight: 500 }}>
-              {T[lang].foreword[3]}
-            </p>
-          </div>
-          <Divider />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div>
-              <div style={{ fontFamily: F.heading, fontSize: "1.1rem", fontWeight: 700, color: C.ink, marginBottom: "0.3rem" }}>Bruno Silva</div>
-              <div style={{ fontFamily: F.mono, fontSize: "0.58rem", color: C.faint, letterSpacing: "0.12em" }}>{T[lang].fromCity}</div>
-            </div>
-            <div style={{ fontFamily: F.mono, fontSize: "0.7rem", color: C.faint }}>2026</div>
-          </div>
-          {sports && (
-            <div style={{ marginTop: "1.5rem", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1rem" }}>
-              {[
-                { l: T[lang].swims, c: sports.swim?.count, km: sports.swim?.km, h: sports.swim?.hours, col: C.swim },
-                { l: T[lang].rides, c: sports.ride?.count, km: sports.ride?.km, h: sports.ride?.hours, col: C.ride },
-                { l: T[lang].runs, c: sports.run?.count, km: sports.run?.km, h: sports.run?.hours, col: C.run },
-              ].map(s => (
-                <div key={s.l} style={{ borderTop: `2px solid ${s.col}`, paddingTop: "0.75rem" }}>
-                  <div style={{ fontFamily: F.mono, fontSize: "0.55rem", letterSpacing: "0.15em", color: s.col, marginBottom: "0.3rem" }}>{s.l}</div>
-                  <div style={{ fontFamily: F.mono, fontSize: "2rem", fontWeight: 800, color: C.ink }}>{(s.c || 0).toLocaleString()}</div>
-                  <div style={{ fontFamily: F.mono, fontSize: "0.6rem", color: C.faint }}>
-                    {unitSystem==="imperial" ? Math.round((s.km||0)*0.621371).toLocaleString() : Math.round(s.km||0).toLocaleString()} {unitSystem==="imperial"?"mi":"km"} · {Math.round(s.h||0)}h
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* NOTABLE */}
-        <NotableSection unitSystem={unitSystem} />
-
-        {/* STATS */}
-        <section id="stats" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
-          <Divider />
-          <SectionNum n={3} />
-          <div className="m-stats-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontFamily: F.heading, fontSize: "clamp(2rem,5vw,3.5rem)", fontWeight: 800, color: C.ink, margin: 0, lineHeight: 0.9, letterSpacing: "-1px" }}>
-              {T[lang].sectionStats} <span style={{ color: statColors[statsTab] }}>{T[lang].statsSubtitle(statsTab)}</span>
-            </h2>
-            <div style={{ display: "flex", gap: "0.4rem" }}>
-              {["all", "run", "ride", "swim"].map(s => (
-                <SubTab key={s} label={s==="all"?"ALL":s==="run"?T[lang].runs:s==="ride"?T[lang].rides:T[lang].swims} active={statsTab === s} onClick={() => setStatsTab(s)} />
-              ))}
-            </div>
-          </div>
-          <div style={{ fontFamily: F.mono, fontSize: "0.58rem", color: C.faint, marginBottom: "1.5rem" }}>{T[lang].statsTitle}</div>
-          
-          <StatsSection sportFilter={statsTab} unitSystem={unitSystem} />
-        </section>
-
-        {/* PROGRESSION */}
+        {/* THE PATH (heatmap) */}
         <ProgressionSection />
 
-        {/* GEOGRAPHY */}
+        {/* THE WORLD */}
         <section id="geography" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
-          <Divider />
-          <SectionNum n={5} />
-          <h2 style={{ fontFamily: F.heading, fontSize: "clamp(2rem,5vw,3.5rem)", fontWeight: 800, color: C.ink, margin: "0 0 0.5rem", lineHeight: 0.9, letterSpacing: "-1px" }}>
-            {T[lang].sectionGeo}
-          </h2>
-          <div style={{ fontFamily: F.mono, fontSize: "0.58rem", color: C.faint, marginBottom: "1.5rem" }}>{T[lang].geoSub}</div>
-          <GeoSection />
+          <div style={{ height: "3rem", borderTop: `1px solid ${C.border}` }} />
+          <Kicker>{T[lang].sectionGeo}</Kicker>
+          <BigTitle mb="1.5rem">{lang==="pt" ? "A prática viaja." : "The practice travels."}</BigTitle>
+          <GeoSection onCountries={setCountryCount} />
         </section>
-
-        {/* RECENT */}
-        <RecentSection unitSystem={unitSystem} />
 
         {/* STRAVA CTA */}
         <div style={{ display:"flex", justifyContent:"center", padding:"2rem 0 1rem" }}>

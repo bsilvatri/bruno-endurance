@@ -437,3 +437,17 @@
     max-width: calc(100vw - 2rem) !important;
   }
 }
+
+/* ---- v2 structure (story-first sections) ---- */
+@media (max-width: 768px) {
+  .m-band { padding: 3.5rem 1.25rem !important; }
+  .m-hero-col { flex: 1 1 100% !important; flex-direction: row !important; align-items: center; padding: 1.5rem 1.25rem !important; }
+  .m-hero-kanji { writing-mode: horizontal-tb !important; font-size: 4.5rem !important; align-self: auto !important; height: auto !important; }
+  .m-split-hero > div:last-child { padding: 2.5rem 1.25rem !important; }
+  .m-road { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 2rem !important; }
+  .m-road-line { display: none; }
+  .m-week { grid-template-columns: repeat(7, 128px) !important; overflow-x: auto; padding-bottom: 0.5rem; }
+  .m-season > div:first-child { flex-basis: 100% !important; }
+  .m-season-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-basis: 100% !important; row-gap: 1.25rem !important; }
+  .m-engine { grid-template-columns: 1fr !important; gap: 2.5rem !important; }
+}
