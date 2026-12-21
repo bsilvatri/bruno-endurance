@@ -2110,6 +2110,7 @@ function LapView({ a, laps, unitSystem, s }) {
   const what = l => swim ? `${Math.round(l.distance)} m` : bike ? (l.moving_time % 60 === 0 ? `${l.moving_time / 60}'` : mmss(l.moving_time)) : (imp ? `${(l.distance / 1609.34).toFixed(2)} mi` : `${(l.distance / 1000).toFixed(2)} km`);
   const effort = l => swim ? (l.distance ? `${mmss(l.moving_time / (l.distance / 100))}/100m` : "") : bike ? (l.avg_watts ? `${Math.round(l.avg_watts)} W` : "") : (l.distance ? (imp ? `${mmss(l.moving_time / (l.distance / 1609.34))}/mi` : `${mmss(l.moving_time / (l.distance / 1000))}/km`) : "");
   const cadUnit = bike ? "rpm" : "spm";
+  const tip = l => (l.is_rest ? [s.restFor, mmss(l.moving_time)] : [bike ? null : what(l), mmss(l.moving_time), effort(l), l.avg_hr ? `${Math.round(l.avg_hr)} bpm` : null]).filter(Boolean).join(" · ");
   const head = { fontFamily: F.mono, fontSize: "0.55rem", letterSpacing: "0.12em", color: C.faint, fontWeight: 400, textAlign: "left", padding: "0 0.75rem 0.6rem 0" };
   const cell = { fontFamily: F.mono, fontSize: "0.74rem", padding: "0.55rem 0.75rem 0.55rem 0", borderTop: `1px solid ${C.border}`, whiteSpace: "nowrap" };
   let n = 0;
@@ -2118,7 +2119,7 @@ function LapView({ a, laps, unitSystem, s }) {
       {/* lap profile: width = time, height = effort, colour = heart rate */}
       <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 72, marginBottom: "0.4rem" }}>
         {work.map(l => (
-          <div key={l.lap_index} title={`${what(l)} · ${mmss(l.moving_time)}${l.avg_hr ? ` · ${Math.round(l.avg_hr)} bpm` : ""}`}
+          <div key={l.lap_index} title={tip(l)}
             style={{ flex: `${l.moving_time} 0 0`, minWidth: 2, height: l.is_rest ? 4 : `${22 + 78 * ((intensity(l) - iMin) / ((iMax - iMin) || 1))}%`, background: l.is_rest ? C.border : (l.avg_hr ? heat(l.avg_hr) : C.ink) }} />
         ))}
       </div>
