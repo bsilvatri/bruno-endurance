@@ -2033,7 +2033,8 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
           ))}
         </nav>
       </div>
-      <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", flexDirection: "column", justifyContent: "center", gap: "1.6rem" }}>
+      <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
+       <div style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", gap: "1.6rem" }}>
         <Kicker>{s.kicker}</Kicker>
         <h1 style={{ fontFamily: F.heading, fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 800, lineHeight: 0.95, margin: 0 }}>
           {s.dayOn(path ? path.days.toLocaleString("en-US") : "…")}
@@ -2044,6 +2045,7 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
             <div key={x.l}><div style={{ fontSize: "2rem" }}>{x.v == null ? "—" : x.v.toLocaleString("en-US")}</div><div style={{ fontSize: "0.7rem", color: C.muted }}>{x.l}</div></div>
           ))}
         </div>
+       </div>
       </div>
     </section>
   );
