@@ -2637,7 +2637,7 @@ function NumbersSection({ lang, unitSystem, path }) {
 }
 
 // Records, training clock and gear (RPC get_extras)
-const REC_KM = { "400m": 0.4, "1K": 1, "1 mile": 1.609344, "5K": 5, "10K": 10, "Half-Marathon": 21.0975, "30K": 30, "40K": 40, "90K": 90, "100K": 100, "180K": 180 };
+const REC_KM = { "400m": 0.4, "1K": 1, "1 mile": 1.609344, "5K": 5, "10K": 10, "Half-Marathon": 21.0975, "30K": 30, "40K": 40, "90K": 90, "100K": 100, "100 mile": 160.9344, "180K": 180 };
 function NumbersExtras({ lang, unitSystem, sub, tab }) {
   const s = S[lang];
   const [x, setX] = useState(null);
@@ -2655,6 +2655,8 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
   const mon = d => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(loc, { month: "short", year: "numeric" }).replace(".", "").replace(" de ", " ") : "");
   const pace = (t, km) => { const p = imp ? t / (km / 1.609344) : t / km; return `${Math.floor(p / 60)}'${String(Math.round(p % 60)).padStart(2, "0")}"/${imp ? "mi" : "km"}`; };
   const speed = (t, km) => `${n1((imp ? km / 1.609344 : km) / (t / 3600))} ${imp ? "mph" : "km/h"}`;
+  // bike distances follow the km/mi toggle (100 mile shows as 160,9 km)
+  const rideLbl = k => { const d = REC_KM[k]; if (!d) return k; const v = imp ? d / 1.609344 : d; return `${Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : n1(v)} ${imp ? "mi" : "km"}`; };
   const u = t => <span style={{ fontSize: "0.55em", fontWeight: 600, marginLeft: 3 }}>{t}</span>;
   const km = v => (imp ? <>{n1(v / 1.609344)}{u("mi")}</> : <>{n1(v)}{u("km")}</>);
 
@@ -2722,14 +2724,13 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
       {lbl(s.recRun)}
       {grid((x.run || []).map(r => tile(r.k, s.recLbl[r.k] || r.k, clock(r.t), pace(r.t, REC_KM[r.k]), COL.run, mon(r.d))))}
       {lbl(s.recBike)}
-      {grid((x.ride || []).map(r => tile(r.k, s.recLbl[r.k] || r.k, clock(r.t), speed(r.t, REC_KM[r.k]), COL.bike)))}
+      {grid((x.ride || []).map(r => tile(r.k, rideLbl(r.k), clock(r.t), speed(r.t, REC_KM[r.k]), COL.bike)))}
       {lbl(s.recBig)}
       {grid([
         b.ride_longest && tile("rl", s.bigRide, km(b.ride_longest.v), mon(b.ride_longest.d), COL.bike),
         b.ride_climb && tile("rc", s.bigClimb, imp ? <>{n0(b.ride_climb.v * 3.28084)}{u("ft")}</> : <>{n0(b.ride_climb.v)}{u("m")}</>, mon(b.ride_climb.d), COL.bike),
         b.run_longest && tile("ru", s.bigRun, km(b.run_longest.v), mon(b.run_longest.d), COL.run),
         b.swim_longest && tile("sl", s.bigSwim, imp ? <>{n0(b.swim_longest.v * 1.09361)}{u("yd")}</> : <>{n0(b.swim_longest.v)}{u("m")}</>, mon(b.swim_longest.d), COL.swim),
-        b.swim_time && tile("st", s.bigSwimT, clock(b.swim_time.v), mon(b.swim_time.d), COL.swim),
       ].filter(Boolean))}
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.recNote}</div>
 
