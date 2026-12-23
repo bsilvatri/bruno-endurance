@@ -460,4 +460,6 @@
   .m-months { gap: 0.2rem !important; }
   .m-bench { grid-template-columns: 1fr auto !important; }
   .m-bench > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .m-garage { grid-template-columns: 1fr !important; gap: 0.5rem !important; }
+  .m-rec { flex-basis: 40% !important; }
 }
