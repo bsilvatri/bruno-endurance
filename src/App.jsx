@@ -1943,7 +1943,7 @@ function ActivityInfoIcon() {
 /* ─── v2 STRUCTURE: story-first sections ─── */
 const S = {
   en: {
-    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "THE ENGINE", "THE PATH", "THE WORLD"],
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "THE ENGINE", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
@@ -1992,7 +1992,7 @@ const S = {
     sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
   },
   pt: {
-    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "O MOTOR", "O CAMINHO", "O MUNDO"],
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "O MOTOR", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
@@ -2991,7 +2991,7 @@ function EngineSection({ lang }) {
   );
 }
 
-const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "engine", "progression", "geography"];
+const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "engine", "geography"];
 
 export default function App() {
   const [hero, setHero] = useState(null);
@@ -3092,9 +3092,6 @@ export default function App() {
       <EngineSection lang={lang} />
 
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
-
-        {/* THE PATH (heatmap) */}
-        <ProgressionSection />
 
         {/* THE WORLD */}
         <section id="geography" style={{ scrollMarginTop: 50, paddingBottom: "4rem" }}>
