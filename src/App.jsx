@@ -1976,7 +1976,7 @@ const S = {
     monthTitle: "MONTH BY MONTH", ofMonth: "of the month", monthNote: y => `Bars = hours this year · dashed outline = ${y} · % = share of the month spent training. Hover or tap a month.`,
     benchTitle: "BENCHMARKS", since: y => `since ${y}`,
     bench: { ftp: ["FTP", "functional threshold power"], wkg: ["Watts per kilo", "FTP ÷ body weight"], t2000: ["T2000", "2,000 m swim test"], t12: ["T12'", "12-minute run test, pace"] },
-    tests: "tests", effBike: "BIKE · WATTS PER HEARTBEAT", effBikeU: "W / bpm", effRun: "RUN · METRES PER HEARTBEAT", effRunU: "m / beat",
+    avgHr: "avg HR", vsPrev: "vs previous test", tests: "tests", effBike: "BIKE · WATTS PER HEARTBEAT", effBikeU: "W / bpm", effRun: "RUN · METRES PER HEARTBEAT", effRunU: "m / beat",
     effNote: { bike_wpb: (y, a, b) => `More power for the same heartbeat. Average ride HR went from ${a} to ${b} bpm since ${y}.`, run_mpb: (y, a, b) => `Further for every beat. Average run HR went from ${a} to ${b} bpm since ${y}.` },
     effMethod: "Efficiency = time-weighted average power (or speed) ÷ heart rate, rides over 45 min and runs over 30 min with HR. Years with 20+ sessions.",
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
@@ -2019,7 +2019,7 @@ const S = {
     monthTitle: "MÊS A MÊS", ofMonth: "do mês", monthNote: y => `Barras = horas neste ano · contorno tracejado = ${y} · % = parte do mês treinando. Passe o mouse ou toque num mês.`,
     benchTitle: "TESTES", since: y => `desde ${y}`,
     bench: { ftp: ["FTP", "potência de limiar funcional"], wkg: ["Watts por quilo", "FTP ÷ peso"], t2000: ["T2000", "teste de 2.000 m na natação"], t12: ["T12'", "teste de 12 minutos na corrida, pace"] },
-    tests: "testes", effBike: "BIKE · WATTS POR BATIMENTO", effBikeU: "W / bpm", effRun: "CORRIDA · METROS POR BATIMENTO", effRunU: "m / bat.",
+    avgHr: "FC média", vsPrev: "vs teste anterior", tests: "testes", effBike: "BIKE · WATTS POR BATIMENTO", effBikeU: "W / bpm", effRun: "CORRIDA · METROS POR BATIMENTO", effRunU: "m / bat.",
     effNote: { bike_wpb: (y, a, b) => `Mais potência para o mesmo batimento. FC média nos pedais foi de ${a} para ${b} bpm desde ${y}.`, run_mpb: (y, a, b) => `Mais longe a cada batimento. FC média nas corridas foi de ${a} para ${b} bpm desde ${y}.` },
     effMethod: "Eficiência = potência (ou velocidade) média ponderada pelo tempo ÷ FC, pedais acima de 45 min e corridas acima de 30 min com FC. Anos com 20+ treinos.",
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
@@ -2622,6 +2622,20 @@ function NumbersSection({ lang, unitSystem, path }) {
   );
 }
 
+// Shared tooltip look (same as Seasons, training log and month view)
+function HoverTip({ children, dark, style }) {
+  return (
+    <div style={{ position: "absolute", zIndex: 5, background: C.ink, color: C.bg, fontFamily: F.mono, fontSize: "0.6rem", padding: "0.45rem 0.6rem", whiteSpace: "nowrap", pointerEvents: "none", boxShadow: "0 4px 14px rgba(0,0,0,0.18)", border: dark ? "1px solid #55514A" : "none", ...style }}>{children}</div>
+  );
+}
+// hover for mouse, tap-to-toggle for touch (no flicker)
+const hoverProps = (key, setHov) => ({
+  onPointerEnter: e => { if (e.pointerType === "mouse") setHov(key); },
+  onPointerLeave: e => { if (e.pointerType === "mouse") setHov(h => (h === key ? null : h)); },
+  onPointerUp: e => { if (e.pointerType !== "mouse") setHov(h => (h === key ? null : key)); },
+});
+const TIPCOL = { swim: "#7FA7C9", bike: "#E0574D", run: "#9DBE84" };
+
 function BenchList({ lang, dark, skip = [] }) {
   const s = S[lang];
   const loc = lang === "pt" ? "pt-BR" : "en-US";
@@ -2666,15 +2680,21 @@ function YearHours({ lang, path, dark }) {
     .map(y => ({ ...y, total: y.swim + y.bike + y.run })).filter(y => y.total >= 20);
   const max = Math.max(1, ...years.map(y => y.total));
   const COL = { swim: C.swim, bike: "#B3261E", run: C.run };
+  const [hov, setHov] = useState(null);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", fontFamily: F.mono, fontSize: "0.7rem" }}>
       {years.map(y => (
-        <div key={y.yr} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div key={y.yr} {...hoverProps(y.yr, setHov)} style={{ display: "flex", alignItems: "center", gap: "0.75rem", position: "relative", cursor: "default" }}>
           <span style={{ width: 36 }}>{y.yr}</span>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: "flex", height: 12, width: `${(y.total / max) * 100}%` }}>
-              {["swim", "bike", "run"].map(k => <div key={k} title={`${s[k]} ${y[k]}h`} style={{ flex: y[k], background: COL[k] }} />)}
+          <div style={{ flex: 1, position: "relative" }}>
+            <div style={{ display: "flex", height: 12, width: `${(y.total / max) * 100}%`, outline: hov === y.yr ? `1.5px solid ${C.ink}` : "none" }}>
+              {["swim", "bike", "run"].map(k => <div key={k} style={{ flex: y[k], background: COL[k] }} />)}
             </div>
+            {hov === y.yr && (
+              <HoverTip style={{ left: 0, bottom: "calc(100% + 6px)" }}>
+                {y.yr} · {y.total}h &nbsp; {["swim", "bike", "run"].map(k => <span key={k} style={{ marginLeft: 8 }}><span style={{ color: TIPCOL[k] }}>{s[k]}</span> {y[k]}h</span>)}
+              </HoverTip>
+            )}
           </div>
           <span style={{ width: 150, textAlign: "right", color: C.muted, fontSize: "0.6rem" }}>
             <span style={{ color: C.swim }}>{y.swim}</span> · <span style={{ color: "#B3261E" }}>{y.bike}</span> · <span style={{ color: C.run }}>{y.run}</span> · <span style={{ color: C.ink, fontSize: "0.7rem" }}>{y.total}h</span>
@@ -2692,6 +2712,8 @@ function EngineSection({ lang }) {
   const [hov, setHov] = useState(null);
   useEffect(() => { rpc("get_efficiency").then(d => { if (Array.isArray(d)) setEff(d); }); }, []);
   const mono = { fontFamily: F.mono };
+  const PTM = { Jan: "jan", Feb: "fev", Mar: "mar", Apr: "abr", May: "mai", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "set", Oct: "out", Nov: "nov", Dec: "dez" };
+  const dl = d => (lang === "pt" ? d.replace(/^[A-Z][a-z]{2}/, m => PTM[m] || m) : d);
   const muted = "#BDB5A6", faint = "#8F887B", line = "#3A3833";
   // FTP step line, x by date
   const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -2724,13 +2746,19 @@ function EngineSection({ lang }) {
           <span style={{ ...mono, fontSize: "0.75rem", color: "#9DBE84", marginLeft: "auto" }}>▲ {Math.round(ch)}%</span>
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 110, marginTop: "1.6rem" }}>
-          {rows.map(r => {
+          {rows.map((r, i) => {
             const h = (r[k] / mx) * 100;
             return (
-              <div key={r.yr} style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end" }}>
-                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)) }}>
+              <div key={r.yr} {...hoverProps(k + r.yr, setHov)} style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end", position: "relative", cursor: "default" }}>
+                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)), outline: hov === k + r.yr ? `1.5px solid ${C.bg}` : "none" }}>
                   <span style={{ position: "absolute", top: -15, left: 0, right: 0, textAlign: "center", ...mono, fontSize: "0.55rem", color: muted }}>{r[k].toFixed(2)}</span>
                 </div>
+                {hov === k + r.yr && (
+                  <HoverTip dark style={{ bottom: `calc(${h}% + 20px)`, ...(i >= rows.length - 2 ? { right: 0 } : { left: 0 }) }}>
+                    {r.yr} · {r[k].toFixed(2)} {unit}
+                    <div style={{ opacity: 0.7, marginTop: 3 }}>{s.avgHr} {Math.round(r[hrKey])} bpm · {r[k === "bike_wpb" ? "nb" : "nr"]} {s.lgSessions.toLowerCase()}</div>
+                  </HoverTip>
+                )}
               </div>
             );
           })}
@@ -2750,7 +2778,7 @@ function EngineSection({ lang }) {
         <div>
           <div style={{ ...mono, fontSize: "0.62rem", color: muted, letterSpacing: "0.12em" }}>FTP</div>
           <div style={{ ...mono, fontSize: "clamp(2.2rem,5vw,3.4rem)", marginTop: "0.5rem" }}>{last.ftp} W</div>
-          <div style={{ fontSize: "0.85rem", color: muted, marginTop: "0.4rem" }}>{s.ftpSince(pct, first.date)} · {pts.length} {s.tests}</div>
+          <div style={{ fontSize: "0.85rem", color: muted, marginTop: "0.4rem" }}>{s.ftpSince(pct, dl(first.date))} · {pts.length} {s.tests}</div>
         </div>
         <div style={{ position: "relative" }}>
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }}>
@@ -2758,15 +2786,22 @@ function EngineSection({ lang }) {
             {yrs.filter(y => X(y) < W - 30).map(y => <text key={y} x={X(y)} y={H - 6} fill={faint} fontSize="9" fontFamily="IBM Plex Mono">{y}</text>)}
             <path d={d} fill="none" stroke="#E0574D" strokeWidth="2.2" />
             {pts.map((p, i) => (
-              <g key={i} onPointerEnter={() => setHov(i)} onPointerLeave={() => setHov(null)} style={{ cursor: "default" }}>
-                <circle cx={X(p.t)} cy={Y(p.ftp)} r="9" fill="transparent" />
-                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === i ? 4.5 : 3} fill={p === peak || p === last ? "#E0574D" : C.ink} stroke="#E0574D" strokeWidth="1.5" />
+              <g key={i} {...hoverProps("ftp" + i, setHov)} style={{ cursor: "default" }}>
+                <circle cx={X(p.t)} cy={Y(p.ftp)} r="10" fill="transparent" />
+                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === "ftp" + i ? 4.5 : 3} fill={p === peak || p === last ? "#E0574D" : C.ink} stroke="#E0574D" strokeWidth="1.5" />
               </g>
             ))}
-            {hov != null && (() => { const p = pts[hov]; const x = Math.min(X(p.t), W - 90); return (
-              <g><rect x={x - 4} y={Y(p.ftp) - 30} width="88" height="20" fill={C.bg} /><text x={x + 2} y={Y(p.ftp) - 16} fill={C.ink} fontSize="10" fontFamily="IBM Plex Mono">{p.date} · {p.ftp} W</text></g>
-            ); })()}
           </svg>
+          {pts.map((p, i) => hov === "ftp" + i && (() => {
+            const prev = i ? pts[i - 1].ftp : null;
+            const right = X(p.t) / W > 0.7;
+            return (
+              <HoverTip key={i} dark style={{ top: `calc(${(Y(p.ftp) / H) * 100}% - 46px)`, ...(right ? { right: `${(1 - X(p.t) / W) * 100}%` } : { left: `${(X(p.t) / W) * 100}%` }) }}>
+                {dl(p.date)} · {p.ftp} W
+                {prev != null && <div style={{ opacity: 0.7, marginTop: 3 }}>{p.ftp - prev >= 0 ? "+" : ""}{p.ftp - prev} W {s.vsPrev}</div>}
+              </HoverTip>
+            );
+          })())}
         </div>
       </div>
 
