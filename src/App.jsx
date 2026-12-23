@@ -2400,7 +2400,7 @@ function SeasonsSection({ lang, races }) {
                         {ls.length ? (
                           <div style={{ display: "flex", width: `${Math.max(pct, 8)}%`, height: 10 }}>
                             {ls.map((l, i) => <div key={i} style={{ flex: `${l.v} 0 0`, background: COL[l.k], marginRight: i < ls.length - 1 ? 1 : 0 }} />)}
-                            {!ok && <div style={{ flex: `${Math.max(scale["70.3"] * 0.08, 600)} 0 0`, border: `1px dashed ${C.faint}`, borderLeft: "none", boxSizing: "border-box" }} />}
+                            {r.status === "dnf" && <div style={{ flex: `${Math.max(scale["70.3"] * 0.08, 600)} 0 0`, border: `1px dashed ${C.faint}`, borderLeft: "none", boxSizing: "border-box" }} />}
                           </div>
                         ) : <div style={{ ...mono, fontSize: "0.58rem", color: C.faint }}>{s.noStart}</div>}
                         {on && ls.length > 0 && (
