@@ -2793,7 +2793,7 @@ export default function App() {
   const [sportFilter, setSportFilter] = useState("all");
   const [statsTab, setStatsTab] = useState("all");
   const [unitSystem, setUnitSystem] = useState("metric");
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState("pt");
   const NAV_IDS = V2_NAV_IDS;
   const [active, setActive] = useScrollSpy(NAV_IDS);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
