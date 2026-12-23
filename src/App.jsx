@@ -1980,7 +1980,7 @@ const S = {
     recTitle: "PERSONAL RECORDS", recRun: "RUN · BEST EFFORTS", recBike: "BIKE · BEST EFFORTS", recBig: "BIGGEST DAYS", recNote: "From Strava best efforts. New records appear on their own after each upload.",
     bigRide: "longest ride", bigClimb: "most climbing in a ride", bigRun: "longest run", bigSwim: "longest swim", bigSwimT: "longest time in the water",
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 mile", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Half marathon", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
-    clockTitle: "THE TRAINING CLOCK", all: "ALL", sessions: "sessions", clockSum: (h, d) => `Most sessions start at ${h}. ${d} is the busiest day.`, clockNote: "Each square is a start time on that weekday. Darker = more sessions. Hover or tap a square.",
+    clockTitle: "THE TRAINING CLOCK", all: "ALL", sessions: "sessions", clockSum: (h, d) => `Most sessions start at ${h}. ${d} is the busiest day.`, clockNote: "Start time of every swim, ride and run on Strava. Hover or tap a bar.", clockByHr: "SESSIONS BY START TIME", clockByDow: "HOURS BY WEEKDAY", clockEarly: p => `${p}% of all sessions start before 7 AM.`,
     dowLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], dowS: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
     garageTitle: "THE GARAGE", bikes: "BIKES", shoes: "SHOES", retired: "retired", inUse: "in use", garageNote: "Total distance per bike and pair of shoes, as logged on Strava.",
     effNote: { bike_wpb: (y, a, b) => `More power for the same heartbeat. Average ride HR went from ${a} to ${b} bpm since ${y}.`, run_mpb: (y, a, b) => `Further for every beat. Average run HR went from ${a} to ${b} bpm since ${y}.` },
@@ -2029,7 +2029,7 @@ const S = {
     recTitle: "RECORDES PESSOAIS", recRun: "CORRIDA · MELHORES MARCAS", recBike: "BIKE · MELHORES MARCAS", recBig: "MAIORES DIAS", recNote: "Das melhores marcas do Strava. Recordes novos aparecem sozinhos a cada treino enviado.",
     bigRide: "pedal mais longo", bigClimb: "maior subida num pedal", bigRun: "corrida mais longa", bigSwim: "natação mais longa", bigSwimT: "mais tempo na água",
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 milha", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Meia maratona", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
-    clockTitle: "O RELÓGIO DO TREINO", all: "TUDO", sessions: "treinos", clockSum: (h, d) => `A maioria dos treinos começa às ${h}. ${d} é o dia mais cheio.`, clockNote: "Cada quadrado é um horário de início naquele dia da semana. Mais escuro = mais treinos. Passe o mouse ou toque.",
+    clockTitle: "O RELÓGIO DO TREINO", all: "TUDO", sessions: "treinos", clockSum: (h, d) => `A maioria dos treinos começa às ${h}. ${d} é o dia mais cheio.`, clockNote: "Horário de início de cada natação, pedal e corrida no Strava. Passe o mouse ou toque numa barra.", clockByHr: "TREINOS POR HORÁRIO DE INÍCIO", clockByDow: "HORAS POR DIA DA SEMANA", clockEarly: p => `${p}% de todos os treinos começam antes das 7h.`,
     dowLong: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"], dowS: ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"],
     garageTitle: "A GARAGEM", bikes: "BIKES", shoes: "TÊNIS", retired: "aposentado", inUse: "em uso", garageNote: "Distância total de cada bike e par de tênis, como registrado no Strava.",
     effNote: { bike_wpb: (y, a, b) => `Mais potência para o mesmo batimento. FC média nos pedais foi de ${a} para ${b} bpm desde ${y}.`, run_mpb: (y, a, b) => `Mais longe a cada batimento. FC média nas corridas foi de ${a} para ${b} bpm desde ${y}.` },
@@ -2641,7 +2641,6 @@ const REC_KM = { "400m": 0.4, "1K": 1, "1 mile": 1.609344, "5K": 5, "10K": 10, "
 function NumbersExtras({ lang, unitSystem, sub, tab }) {
   const s = S[lang];
   const [x, setX] = useState(null);
-  const [clk, setClk] = useState("all");
   const [hov, setHov] = useState(null);
   useEffect(() => { rpc("get_extras").then(d => { if (d && d.clock) setX(d); }); }, []);
   if (!x) return null;
@@ -2673,19 +2672,46 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
   const lbl = t => <div style={{ ...mono, fontSize: "0.55rem", letterSpacing: "0.12em", color: C.faint, margin: "1.4rem 0 0.6rem" }}>{t}</div>;
   const b = x.big || {};
 
-  // clock: weekday x start hour
-  const cells = (x.clock || []).filter(c => clk === "all" || c.s === clk);
-  const at = (dw, hr) => cells.filter(c => c.dow === dw && c.hr === hr).reduce((a, c) => ({ n: a.n + c.n, h: a.h + Number(c.h) }), { n: 0, h: 0 });
-  const used = [...new Set((x.clock || []).map(c => c.hr))];
+  // clock: sessions by start hour, hours by weekday, stacked by sport
+  const SP = ["swim", "bike", "run"];
+  const ck = x.clock || [];
+  const used = [...new Set(ck.map(c => c.hr))];
   const h0 = Math.min(...used), h1 = Math.max(...used);
   const hrs = Array.from({ length: h1 - h0 + 1 }, (_, i) => h0 + i);
-  const cmax = Math.max(1, ...[1, 2, 3, 4, 5, 6, 7].flatMap(dw => hrs.map(hr => at(dw, hr).n)));
-  const byHr = hrs.map(hr => [1, 2, 3, 4, 5, 6, 7].reduce((t, dw) => t + at(dw, hr).n, 0));
-  const byDow = [1, 2, 3, 4, 5, 6, 7].map(dw => hrs.reduce((t, hr) => t + at(dw, hr).h, 0));
-  const topHr = hrs[byHr.indexOf(Math.max(...byHr))];
-  const topDow = byDow.indexOf(Math.max(...byDow));
+  const sum = (f, v) => SP.reduce((o, sp) => ({ ...o, [sp]: ck.filter(c => c.s === sp && f(c)).reduce((t, c) => t + Number(c[v]), 0) }), {});
+  const byHr = hrs.map(hr => ({ k: hr, ...sum(c => c.hr === hr, "n") }));
+  const byDow = [1, 2, 3, 4, 5, 6, 7].map(dw => ({ k: dw, ...sum(c => c.dow === dw, "h") }));
+  const tot = r => SP.reduce((t, sp) => t + r[sp], 0);
+  const allN = byHr.reduce((t, r) => t + tot(r), 0);
+  const topHr = byHr.reduce((a, r) => (tot(r) > tot(a) ? r : a)).k;
+  const topDow = byDow.reduce((a, r) => (tot(r) > tot(a) ? r : a)).k - 1;
+  const before7 = byHr.filter(r => r.k < 7).reduce((t, r) => t + tot(r), 0);
   const hrLabel = h => (lang === "pt" ? `${h}h` : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
-  const heat = clk === "all" ? C.ink : COL[clk];
+  const stackBars = (rows, kind, height) => {
+    const max = Math.max(1, ...rows.map(tot));
+    return (
+      <div style={{ display: "flex", alignItems: "flex-end", gap: kind === "hr" ? 3 : 10, height }}>
+        {rows.map((r, i) => {
+          const key = `${kind}${r.k}`, on = hov === key, t = tot(r);
+          const peak = kind === "hr" ? r.k === topHr : r.k - 1 === topDow;
+          return (
+            <div key={r.k} {...hoverProps(key, setHov)} style={{ flex: 1, height: "100%", position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", cursor: "default" }}>
+              {peak && <div style={{ ...mono, fontSize: "0.55rem", color: C.ink, textAlign: "center", marginBottom: 3, fontWeight: 600, whiteSpace: "nowrap" }}>{kind === "hr" ? n0(t) : `${n0(t)}h`}</div>}
+              <div style={{ height: `${(t / max) * (height - 16)}px`, display: "flex", flexDirection: "column-reverse", outline: on ? `1.5px solid ${C.ink}` : "none" }}>
+                {SP.map(sp => <div key={sp} style={{ flex: `${r[sp]} 0 0`, background: COL[sp] }} />)}
+              </div>
+              {on && t > 0 && (
+                <HoverTip style={{ bottom: "calc(100% + 4px)", left: i > rows.length / 2 ? "auto" : 0, right: i > rows.length / 2 ? 0 : "auto" }}>
+                  <div style={{ marginBottom: 3 }}>{kind === "hr" ? `${hrLabel(r.k)} · ${n0(t)} ${s.sessions} · ${n0((t / allN) * 100)}%` : `${s.dowLong[r.k - 1]} · ${n0(t)}h`}</div>
+                  {SP.map(sp => <span key={sp} style={{ marginRight: 8 }}><span style={{ color: TIPCOL[sp] }}>{s[sp]}</span> {n0(r[sp])}{kind === "hr" ? "" : "h"}</span>)}
+                </HoverTip>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   // gear
   const gear = x.gear || [];
@@ -2736,35 +2762,26 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
 
       {/* training clock */}
       {sub(s.clockTitle)}
-      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-        {["all", "swim", "bike", "run"].map(k => tab(k, (k === "all" ? s.all : s[k]).toUpperCase(), clk === k, setClk))}
-      </div>
-      <div style={{ fontSize: "0.95rem", marginBottom: "1rem" }}>{s.clockSum(hrLabel(topHr), s.dowLong[topDow])}</div>
-      <div style={{ overflowX: "auto" }}>
-        <div style={{ minWidth: 520 }}>
-          {[1, 2, 3, 4, 5, 6, 7].map(dw => (
-            <div key={dw} style={{ display: "grid", gridTemplateColumns: `40px repeat(${hrs.length}, minmax(0,1fr))`, gap: 2, marginBottom: 2 }}>
-              <div style={{ ...mono, fontSize: "0.55rem", color: C.muted, alignSelf: "center" }}>{s.dowS[dw - 1]}</div>
-              {hrs.map(hr => {
-                const c = at(dw, hr), key = `c${dw}-${hr}`, on = hov === key;
-                return (
-                  <div key={hr} {...hoverProps(key, setHov)} data-cell="1" style={{ position: "relative", height: 22, border: c.n ? "none" : `1px solid ${C.border}`, boxSizing: "border-box", outline: on ? `1.5px solid ${C.ink}` : "none", cursor: "default" }}>
-                    {c.n > 0 && <div style={{ position: "absolute", inset: 0, background: heat, opacity: 0.12 + 0.88 * Math.sqrt(c.n / cmax) }} />}
-                    {on && (
-                      <HoverTip style={{ bottom: "calc(100% + 6px)", left: hr - h0 > hrs.length / 2 ? "auto" : 0, right: hr - h0 > hrs.length / 2 ? 0 : "auto" }}>
-                        {s.dowLong[dw - 1]} · {hrLabel(hr)} · {c.n} {s.sessions} · {n1(c.h)}h
-                      </HoverTip>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-          <div style={{ display: "grid", gridTemplateColumns: `40px repeat(${hrs.length}, minmax(0,1fr))`, gap: 2, ...mono, fontSize: "0.5rem", color: C.faint }}>
-            <div />
-            {hrs.map(hr => <div key={hr} style={{ textAlign: "center" }}>{hr % 3 === 0 ? (lang === "pt" ? `${hr}h` : hrLabel(hr).replace(" ", "")) : ""}</div>)}
+      <div style={{ fontSize: "0.95rem", marginBottom: "0.4rem" }}>{s.clockSum(hrLabel(topHr), s.dowLong[topDow])}</div>
+      <div style={{ fontSize: "0.85rem", color: C.muted, marginBottom: "0.5rem" }}>{s.clockEarly(n0((before7 / allN) * 100))}</div>
+      <div className="m-garage" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "2.5rem" }}>
+        <div>
+          {lbl(s.clockByHr)}
+          {stackBars(byHr, "hr", 150)}
+          <div style={{ display: "flex", gap: 3, borderTop: `1px solid ${C.ink}`, paddingTop: 5, ...mono, fontSize: "0.5rem", color: C.faint }}>
+            {hrs.map(h => <div key={h} style={{ flex: 1, textAlign: "center", whiteSpace: "nowrap" }}>{h % 3 === 0 ? `${h}h` : ""}</div>)}
           </div>
         </div>
+        <div>
+          {lbl(s.clockByDow)}
+          {stackBars(byDow, "dow", 150)}
+          <div style={{ display: "flex", gap: 10, borderTop: `1px solid ${C.ink}`, paddingTop: 5, ...mono, fontSize: "0.5rem", color: C.faint }}>
+            {s.dowS.map(d => <div key={d} style={{ flex: 1, textAlign: "center" }}>{d}</div>)}
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: "1rem", marginTop: "0.8rem", ...mono, fontSize: "0.55rem", color: C.muted }}>
+        {SP.map(sp => <span key={sp}><span style={{ display: "inline-block", width: 8, height: 8, background: COL[sp], marginRight: 5 }} />{s[sp]}</span>)}
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.clockNote}</div>
 
