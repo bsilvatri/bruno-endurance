@@ -1982,7 +1982,7 @@ const S = {
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 mile", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Half marathon", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
     clockTitle: "THE TRAINING CLOCK", all: "ALL", sessions: "sessions", clockSum: (h, d) => `Most sessions start at ${h}. ${d} is the busiest day.`, clockNote: "Start time of every swim, ride and run on Strava. Hover or tap a bar.", clockByHr: "SESSIONS BY START TIME", clockByDow: "HOURS BY WEEKDAY", clockEarly: p => `${p}% of all sessions start before 7 AM.`,
     dowLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], dowS: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-    garageTitle: "THE GARAGE", bikes: "BIKES", shoes: "SHOES", retired: "retired", inUse: "in use", garageNote: "Total distance per bike and pair of shoes, as logged on Strava.",
+    garageTitle: "THE GARAGE", bikes: "BIKES", shoes: "SHOES", retired: "retired", inUse: "in use", inUseH: "IN USE", retiredH: "RETIRED", garageNote: "Total distance per bike and pair of shoes, as logged on Strava.",
     effNote: { bike_wpb: (y, a, b) => `More power for the same heartbeat. Average ride HR went from ${a} to ${b} bpm since ${y}.`, run_mpb: (y, a, b) => `Further for every beat. Average run HR went from ${a} to ${b} bpm since ${y}.` },
     effMethod: "Efficiency = time-weighted average power (or speed) ÷ heart rate, rides over 45 min and runs over 30 min with HR. Years with 20+ sessions.",
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
@@ -2031,7 +2031,7 @@ const S = {
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 milha", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Meia maratona", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
     clockTitle: "O RELÓGIO DO TREINO", all: "TUDO", sessions: "treinos", clockSum: (h, d) => `A maioria dos treinos começa às ${h}. ${d} é o dia mais cheio.`, clockNote: "Horário de início de cada natação, pedal e corrida no Strava. Passe o mouse ou toque numa barra.", clockByHr: "TREINOS POR HORÁRIO DE INÍCIO", clockByDow: "HORAS POR DIA DA SEMANA", clockEarly: p => `${p}% de todos os treinos começam antes das 7h.`,
     dowLong: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"], dowS: ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"],
-    garageTitle: "A GARAGEM", bikes: "BIKES", shoes: "TÊNIS", retired: "aposentado", inUse: "em uso", garageNote: "Distância total de cada bike e par de tênis, como registrado no Strava.",
+    garageTitle: "A GARAGEM", bikes: "BIKES", shoes: "TÊNIS", retired: "aposentado", inUse: "em uso", inUseH: "EM USO", retiredH: "APOSENTADOS", garageNote: "Distância total de cada bike e par de tênis, como registrado no Strava.",
     effNote: { bike_wpb: (y, a, b) => `Mais potência para o mesmo batimento. FC média nos pedais foi de ${a} para ${b} bpm desde ${y}.`, run_mpb: (y, a, b) => `Mais longe a cada batimento. FC média nas corridas foi de ${a} para ${b} bpm desde ${y}.` },
     effMethod: "Eficiência = potência (ou velocidade) média ponderada pelo tempo ÷ FC, pedais acima de 45 min e corridas acima de 30 min com FC. Anos com 20+ treinos.",
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
@@ -2716,18 +2716,21 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
   // gear
   const gear = x.gear || [];
   const gearList = kind => {
-    const list = gear.filter(g => g.kind === kind && g.km >= (kind === "shoe" ? 100 : 1));
+    const list = gear.filter(g => g.kind === kind && g.km >= 1);
     const max = Math.max(1, ...list.map(g => g.km));
     const col = kind === "bike" ? COL.bike : COL.run;
     return (
       <div>
-        {lbl(kind === "bike" ? s.bikes : s.shoes)}
-        {list.map(g => {
+        <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.14em", color: C.ink, margin: "1.4rem 0 0.2rem", fontWeight: 600 }}>{kind === "bike" ? s.bikes : s.shoes}</div>
+        {[false, true].map(ret => (
+        <div key={String(ret)}>
+        {lbl(`${ret ? s.retiredH : s.inUseH} · ${list.filter(g => !!g.retired === ret).length}`)}
+        {list.filter(g => !!g.retired === ret).map(g => {
           const key = `g${g.name}${g.first}`;
           return (
             <div key={key} {...hoverProps(key, setHov)} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 90px", gap: "0.75rem", alignItems: "center", padding: "0.45rem 0", borderTop: `1px solid ${C.border}`, position: "relative", cursor: "default" }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: "0.8rem", fontWeight: 600, color: g.retired ? C.muted : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}{!g.retired && <span style={{ ...mono, fontSize: "0.5rem", color: col, marginLeft: 6, letterSpacing: "0.08em" }}>● {s.inUse.toUpperCase()}</span>}</div>
+                <div style={{ fontSize: "0.8rem", fontWeight: 600, color: g.retired ? C.muted : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</div>
                 <div style={{ height: 5, marginTop: 5, width: `${(g.km / max) * 100}%`, minWidth: 2, background: col, opacity: g.retired ? 0.4 : 1, outline: hov === key ? `1.5px solid ${C.ink}` : "none" }} />
               </div>
               <div style={{ textAlign: "right", ...mono, fontSize: "0.72rem" }}>{imp ? n0(g.km / 1.609344) : n0(g.km)}<span style={{ fontSize: "0.5rem", color: C.muted }}> {imp ? "mi" : "km"}</span></div>
@@ -2739,6 +2742,8 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
             </div>
           );
         })}
+        </div>
+        ))}
       </div>
     );
   };
