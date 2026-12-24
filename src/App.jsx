@@ -43,7 +43,7 @@ const T = {
     restDaysIn: (n, y) => `${n} rest days in ${y}`,
     forewordTitle: "ORIGIN",
     foreword: [
-      "Like many, endurance sports entered my life when I hit rock bottom. I was depressed, drinking, partying, and had just walked away from the most toxic relationship I had ever been in. What started as a personal challenge quickly became a lifestyle — one that has reshaped my life, inside and out.",
+      "Like many, endurance sports came into my life when I decided I needed to change course. Even though I was lifting, I was depressed, drinking, living for the next party, and had just come out of an extremely toxic relationship. What started as a personal challenge quickly became a lifestyle — one that changed me inside and out.",
       "Triathlon brought discipline, self-discovery, self-respect, and a clear mind. It gave me consistency, and an unshakable, insatiable desire to evolve — in sport and in life.",
       "I'm a numbers guy, always have been. I like keeping track of my accomplishments as a daily reminder of where I came from, where I am, and what I'm still capable of.",
       "This is the never-ending search for my own limits.",
@@ -105,7 +105,7 @@ const T = {
     restDaysIn: (n, y) => `${n} dias de descanso em ${y}`,
     forewordTitle: "ORIGEM",
     foreword: [
-      "Como muitos, os esportes de endurance entraram na minha vida quando eu cheguei ao fundo do poço. Eu estava deprimido, bebendo, vivendo de festa, e tinha acabado de sair do relacionamento mais tóxico que já vivi. O que começou como um desafio pessoal rapidamente se transformou em um estilo de vida — um que mudou a minha vida por dentro e por fora.",
+      "Como muitos, os esportes de endurance chegaram quando decidi que precisava mudar o meu rumo. Mesmo treinando musculação, eu estava deprimido, bebendo, vivendo de festa, e tinha acabado de sair de um relacionamento extremamente tóxico. O que começou como um desafio pessoal rapidamente se transformou em um estilo de vida — um que me mudou por dentro e por fora.",
       "O triathlon me trouxe disciplina, autoconhecimento, autoestima e clareza mental. Me deu consistência e um desejo inabalável e insaciável, de evoluir — no esporte e na vida.",
       "Eu sempre fui um cara de números. Gosto de registrar minhas conquistas como um lembrete diário de onde eu vim, onde estou e do que ainda sou capaz.",
       "Essa é a busca interminável pelos meus próprios limites.",
@@ -1948,7 +1948,7 @@ const S = {
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
-    roadKicker: "THE ROAD", roadTitle: "From rock bottom to Ironman.",
+    roadKicker: "THE ROAD", roadTitle: "From zero to Ironman.",
     road: [
       { when: "2019", title: "Rock bottom", text: "One run logged all year." },
       { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 293 days trained." },
@@ -1997,7 +1997,7 @@ const S = {
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
-    roadKicker: "A ESTRADA", roadTitle: "Do fundo do poço ao Ironman.",
+    roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     road: [
       { when: "2019", title: "Fundo do poço", text: "Uma corrida registrada no ano inteiro." },
       { when: "2022", title: "Primeiro 70.3", text: "Cascais, 4:48:04. 293 dias de treino." },
