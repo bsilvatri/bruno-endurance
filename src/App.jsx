@@ -2097,30 +2097,16 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
 
 function RoadSection({ lang }) {
   const s = S[lang];
-  const n = s.road.length;
   return (
     <Band id="road">
-      <div className="m-road-wrap" style={{ display: "grid", gridTemplateColumns: "minmax(0,1.1fr) minmax(0,1fr)", gap: "4rem", alignItems: "start" }}>
+      <div className="m-road-wrap" style={{ display: "grid", gridTemplateColumns: "minmax(0,0.9fr) minmax(0,1.1fr)", gap: "4rem", alignItems: "start" }}>
         <div>
           <Kicker>{s.roadKicker}</Kicker>
-          <BigTitle mb="1.25rem">{s.roadTitle}</BigTitle>
-          <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.8, color: C.dim }}>{T[lang].foreword[0]}</p>
-          <p style={{ margin: "2rem 0 0", fontFamily: F.heading, fontSize: "1.15rem", color: C.green }}>{T[lang].foreword[3]}</p>
+          <BigTitle mb="0">{s.roadTitle}</BigTitle>
         </div>
-        <div style={{ position: "relative", paddingTop: "0.5rem" }}>
-          {s.road.map((m, i) => (
-            <div key={m.when} style={{ display: "grid", gridTemplateColumns: "20px 1fr", columnGap: "1.25rem", position: "relative", paddingBottom: i < n - 1 ? "1.6rem" : 0 }}>
-              {i < n - 1 && <div style={{ position: "absolute", left: 9, top: 20, bottom: 0, width: 2, background: C.ink }} />}
-              <div style={{ width: 20, height: 20, borderRadius: "50%", boxSizing: "border-box", background: m.hi ? C.green : C.bg, border: `2px solid ${m.hi ? C.green : C.ink}`, position: "relative" }} />
-              <div style={{ marginTop: 1 }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap" }}>
-                  <span style={{ fontFamily: F.mono, fontSize: "0.68rem", color: m.hi ? C.green : C.muted, minWidth: 64 }}>{m.when}</span>
-                  <span style={{ fontFamily: F.heading, fontSize: "1.15rem", fontWeight: 700, lineHeight: 1.1 }}>{m.title}</span>
-                </div>
-                <div style={{ fontSize: "0.8rem", color: C.muted, marginTop: "0.3rem", lineHeight: 1.5 }}>{m.text}</div>
-              </div>
-            </div>
-          ))}
+        <div style={{ paddingTop: "1.6rem" }}>
+          <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.85, color: C.dim }}>{T[lang].foreword[0]}</p>
+          <p style={{ margin: "1.75rem 0 0", fontFamily: F.heading, fontSize: "1.2rem", color: C.green }}>{T[lang].foreword[3]}</p>
         </div>
       </div>
     </Band>
