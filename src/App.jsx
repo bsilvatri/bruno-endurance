@@ -2638,6 +2638,14 @@ function NumbersSection({ lang, unitSystem, path }) {
 
 // Records, training clock and gear (RPC get_extras)
 const REC_KM = { "400m": 0.4, "1K": 1, "1 mile": 1.609344, "5K": 5, "10K": 10, "Half-Marathon": 21.0975, "30K": 30, "40K": 40, "90K": 90, "100K": 100, "100 mile": 160.9344, "180K": 180 };
+// make and model shown next to a bike's nickname (Strava's own strings are inconsistent)
+const BIKE_MODEL = { "Galaxy": "Canyon Aeroad CFR 2026", "Shugyo 修行": "Canyon Speedmax CFR 2027", "Specialized SL6 Vinho": null, "Cervélo P5": null };
+const gearModel = g => {
+  if (g.kind !== "bike") return null;
+  if (g.name in BIKE_MODEL) return BIKE_MODEL[g.name];
+  if (!g.model || g.name.toLowerCase().includes(g.model.toLowerCase())) return null;
+  return [g.brand, g.model].filter(Boolean).join(" ");
+};
 function NumbersExtras({ lang, unitSystem, sub, tab }) {
   const s = S[lang];
   const [x, setX] = useState(null);
@@ -2730,7 +2738,7 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
           return (
             <div key={key} {...hoverProps(key, setHov)} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 90px", gap: "0.75rem", alignItems: "center", padding: "0.45rem 0", borderTop: `1px solid ${C.border}`, position: "relative", cursor: "default" }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: "0.8rem", fontWeight: 600, color: g.retired ? C.muted : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</div>
+                <div style={{ fontSize: "0.8rem", fontWeight: 600, color: g.retired ? C.muted : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}{gearModel(g) && <span style={{ fontWeight: 400, color: C.muted, marginLeft: 8 }}>{gearModel(g)}</span>}</div>
                 <div style={{ height: 5, marginTop: 5, width: `${(g.km / max) * 100}%`, minWidth: 2, background: col, opacity: g.retired ? 0.4 : 1, outline: hov === key ? `1.5px solid ${C.ink}` : "none" }} />
               </div>
               <div style={{ textAlign: "right", ...mono, fontSize: "0.72rem" }}>{imp ? n0(g.km / 1.609344) : n0(g.km)}<span style={{ fontSize: "0.5rem", color: C.muted }}> {imp ? "mi" : "km"}</span></div>
