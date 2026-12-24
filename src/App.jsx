@@ -2639,7 +2639,7 @@ function NumbersSection({ lang, unitSystem, path }) {
 // Records, training clock and gear (RPC get_extras)
 const REC_KM = { "400m": 0.4, "1K": 1, "1 mile": 1.609344, "5K": 5, "10K": 10, "Half-Marathon": 21.0975, "30K": 30, "40K": 40, "90K": 90, "100K": 100, "100 mile": 160.9344, "180K": 180 };
 // make and model shown next to a bike's nickname (Strava's own strings are inconsistent)
-const BIKE_MODEL = { "Galaxy": "Canyon Aeroad CFR", "Shugyo 修行": "Canyon Speedmax CFR 2027", "Specialized SL6 Vinho": null, "Cervélo P5": null };
+const BIKE_MODEL = { "Galaxy": "Canyon Aeroad CFR 2026", "Shugyo 修行": "Canyon Speedmax CFR 2027", "Specialized SL6 Vinho": null, "Cervélo P5": null };
 const gearModel = g => {
   if (g.kind !== "bike") return null;
   if (g.name in BIKE_MODEL) return BIKE_MODEL[g.name];
