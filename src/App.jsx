@@ -2069,13 +2069,8 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   ];
   return (
     <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
-      <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg, padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "2rem" }}>
-        <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "7.5rem", lineHeight: 1, writingMode: "vertical-rl", whiteSpace: "nowrap", alignSelf: "flex-end", flex: "0 0 auto", height: "2.05em" }}>修行</div>
-        <nav className="m-desktop-only" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          {s.nav.map((label, i) => (
-            <button key={label} onClick={() => goto(V2_NAV_IDS[i])} style={{ background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: C.bg }}>{label}</button>
-          ))}
-        </nav>
+      <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg, padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", gap: "2rem" }}>
+        <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "7.5rem", lineHeight: 1, writingMode: "vertical-rl", whiteSpace: "nowrap", alignSelf: "center", flex: "0 0 auto", height: "2.05em" }}>修行</div>
       </div>
       <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
        <div style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", gap: "1.6rem" }}>
@@ -2099,16 +2094,21 @@ function RoadSection({ lang }) {
   const s = S[lang];
   return (
     <Band id="road">
-      <div className="m-road-wrap" style={{ display: "grid", gridTemplateColumns: "minmax(0,0.9fr) minmax(0,1.1fr)", gap: "4rem", alignItems: "start" }}>
-        <div>
-          <Kicker>{s.roadKicker}</Kicker>
-          <BigTitle mb="0">{s.roadTitle}</BigTitle>
-        </div>
-        <div style={{ paddingTop: "1.6rem" }}>
-          <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.85, color: C.dim }}>{T[lang].foreword[0]}</p>
-          <p style={{ margin: "1.75rem 0 0", fontFamily: F.heading, fontSize: "1.2rem", color: C.green }}>{T[lang].foreword[3]}</p>
-        </div>
+      <Kicker>{s.roadKicker}</Kicker>
+      <BigTitle mb="1.25rem">{s.roadTitle}</BigTitle>
+      <p style={{ maxWidth: 640, margin: "0 0 3rem", fontSize: "0.95rem", lineHeight: 1.8, color: C.dim }}>{T[lang].foreword[0]}</p>
+      <div className="m-road" style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(6, minmax(0,1fr))", gap: "1.25rem" }}>
+        <div className="m-road-line" style={{ position: "absolute", left: 10, right: "calc((100% - 6.25rem) / 6 - 10px)", top: 9, height: 2, background: C.ink }} />
+        {s.road.map(m => (
+          <div key={m.when} style={{ position: "relative" }}>
+            <div style={{ width: 20, height: 20, borderRadius: "50%", boxSizing: "border-box", background: m.hi ? C.green : C.bg, border: `2px solid ${m.hi ? C.green : C.ink}` }} />
+            <div style={{ fontFamily: F.mono, fontSize: "0.72rem", marginTop: "1rem" }}>{m.when}</div>
+            <div style={{ fontFamily: F.heading, fontSize: "1.15rem", fontWeight: 700, marginTop: "0.25rem" }}>{m.title}</div>
+            <div style={{ fontSize: "0.78rem", color: C.muted, marginTop: "0.35rem", lineHeight: 1.5 }}>{m.text}</div>
+          </div>
+        ))}
       </div>
+      <p style={{ margin: "3rem 0 0", fontFamily: F.heading, fontSize: "1.1rem", color: C.green }}>{T[lang].foreword[3]}</p>
     </Band>
   );
 }
@@ -3060,7 +3060,7 @@ export default function App() {
       {/* NAV */}
       <nav className="m-nav" style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(237,232,220,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem", height: 50 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修</span> BRUNO SILVA</span>
+          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修行</span> BRUNO SILVA</span>
           {lastSync && <span className="m-nav-brand-sync" style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].synced(fmtSync(lastSync)).slice(2)}</span>}
         </div>
         <div className="m-nav-buttons m-desktop-only" style={{ display: "flex", gap: "2rem" }}>
