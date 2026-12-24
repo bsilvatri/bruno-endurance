@@ -3060,7 +3060,7 @@ export default function App() {
       {/* NAV */}
       <nav className="m-nav" style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(237,232,220,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem", height: 50 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修</span> BRUNO SILVA</span>
+          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修行</span> BRUNO SILVA</span>
           {lastSync && <span className="m-nav-brand-sync" style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].synced(fmtSync(lastSync)).slice(2)}</span>}
         </div>
         <div className="m-nav-buttons m-desktop-only" style={{ display: "flex", gap: "2rem" }}>
