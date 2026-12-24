@@ -1948,7 +1948,7 @@ const S = {
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
-    roadKicker: "THE ROAD", roadTitle: "From zero to Ironman.",
+    roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     road: [
       { when: "2019", title: "Rock bottom", text: "One run logged all year." },
       { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 293 days trained." },
