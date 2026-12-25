@@ -2100,6 +2100,35 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
 
 const DAY_ONE_ID = 6545032601;
 const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline";
+function VisitPill({ lang }) {
+  const [c, setC] = useState(null);
+  useEffect(() => {
+    let id = null;
+    try { id = localStorage.getItem("bs_vid"); if (!id) { id = crypto.randomUUID(); localStorage.setItem("bs_vid", id); } } catch { id = null; }
+    let fresh = true;
+    const ping = () => {
+      if (document.hidden && !fresh) return;
+      rpc("site_ping", { v: id, new_visit: fresh }).then(r => { if (r && typeof r.visits === "number") setC(r); }).catch(() => {});
+      fresh = false;
+    };
+    ping();
+    const t = setInterval(ping, 45000);
+    const vis = () => { if (!document.hidden) ping(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  if (!c) return null;
+  const loc = lang === "pt" ? "pt-BR" : "en-US";
+  const online = Math.max(1, c.online);
+  return (
+    <span className="m-visits" title={lang === "pt" ? `${c.visitors.toLocaleString(loc)} visitantes únicos` : `${c.visitors.toLocaleString(loc)} unique visitors`} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontFamily: F.mono, fontSize: "0.55rem", letterSpacing: "0.08em", color: C.muted, whiteSpace: "nowrap" }}>
+      <span className="m-live-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: C.run, display: "inline-block" }} />
+      <span>{online} online</span>
+      <span className="m-visits-total">· {c.visits.toLocaleString(loc)} {lang === "pt" ? "visitas" : "visits"}</span>
+    </span>
+  );
+}
+
 function RouteTrace({ poly, color, h = 150 }) {
   const pts = decodePoly(poly);
   if (pts.length < 2) return <div style={{ height: h }} />;
@@ -3139,7 +3168,10 @@ export default function App() {
             </button>
           ))}
         </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <VisitPill lang={lang} />
         <button onClick={() => setLang(l => l === "en" ? "pt" : "en")} style={{ fontFamily: F.mono, fontSize: "0.52rem", letterSpacing: "0.1em", background: "transparent", border: `1px solid ${C.border}`, color: C.muted, padding: "0.2rem 0.6rem", cursor: "pointer", borderRadius: 2, marginLeft: "0.5rem" }}>{lang === "en" ? "PT" : "EN"}</button>
+        </div>
         {/* MOBILE INLINE UNIT TOGGLE */}
         <div className="m-nav-unit-toggle" style={{ display: "none", gap: 0, border: `1px solid ${C.border}`, borderRadius: 2, overflow: "hidden", marginRight: "0.4rem" }}>
           {["metric","imperial"].map(u => (
