@@ -1950,8 +1950,8 @@ const S = {
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     road: [
-      { when: "2019", title: "Rock bottom", text: "One run logged all year." },
-      { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 293 days trained." },
+      { when: "2022", title: "First run", text: "January 18, 2022" },
+      { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 270 days trained." },
       { when: "2023", title: "Run PR", text: "1:25:14 half marathon off the bike in Cascais." },
       { when: "2025", title: "World Championship", text: "70.3 Worlds, Marbella." },
       { when: "APR 2026", title: "4:18:09", text: "70.3 best, Brasília.", hi: true },
@@ -1999,8 +1999,8 @@ const S = {
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     road: [
-      { when: "2019", title: "Fundo do poço", text: "Uma corrida registrada no ano inteiro." },
-      { when: "2022", title: "Primeiro 70.3", text: "Cascais, 4:48:04. 293 dias de treino." },
+      { when: "2022", title: "Primeira corrida", text: "18 de Janeiro, 2022" },
+      { when: "2022", title: "Primeiro 70.3", text: "Cascais, 4:48:04. 270 dias de treino." },
       { when: "2023", title: "PR na corrida", text: "Meia maratona em 1:25:14 após o pedal, em Cascais." },
       { when: "2025", title: "Mundial", text: "Mundial 70.3, Marbella." },
       { when: "ABR 2026", title: "4:18:09", text: "Melhor 70.3, Brasília.", hi: true },
