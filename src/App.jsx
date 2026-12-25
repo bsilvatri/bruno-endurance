@@ -1975,7 +1975,7 @@ const S = {
     funBeatsU: "million heartbeats", funBeats: "Counted only while training.",
     funIronU: "Ironmans' worth", funIron: (a, b, c) => `Enough for ${a} Ironman swims, ${b} rides and ${c} marathons. The run runs out first.`,
     funSince: "Every swim, ride and run on Strava. Updates with every upload.",
-    ledgerTitle: "YEAR BY YEAR", ledgerHead: "Every year, side by side.", lgDistance: "Distance", lgMoving: "Moving time", lgElapsed: "Elapsed time", lgSessions: "Sessions", lgIndoor: "of which indoors", lgPerWeek: "Per week", lgLongest: "Longest", lgElev: "Elevation gain", lgCal: "Calories", ytd: "ytd",
+    ledgerTitle: "YEAR BY YEAR", ledgerHead: "Every year, side by side.", lgWpb: "Watts per heartbeat", lgMpb: "Metres per heartbeat", lgDistance: "Distance", lgMoving: "Moving time", lgElapsed: "Elapsed time", lgSessions: "Sessions", lgIndoor: "of which indoors", lgPerWeek: "Per week", lgLongest: "Longest", lgElev: "Elevation gain", lgCal: "Calories", ytd: "ytd",
     ledgerNote: "▲▼ = change on the year before, per week, so the current year compares fairly. Coloured = best year.",
     monthTitle: "MONTH BY MONTH", ofMonth: "of the month", monthNote: y => `Bars = hours this year · dashed outline = ${y} · % = share of the month spent training. Hover or tap a month.`,
     benchTitle: "BENCHMARKS", since: y => `since ${y}`,
@@ -2028,7 +2028,7 @@ const S = {
     funBeatsU: "milhões de batimentos", funBeats: "Contados só durante os treinos.",
     funIronU: "Ironmans", funIron: (a, b, c) => `Dá para ${a} natações de Ironman, ${b} pedais e ${c} maratonas. A corrida acaba primeiro.`,
     funSince: "Toda natação, pedal e corrida no Strava. Atualiza a cada upload.",
-    ledgerTitle: "ANO A ANO", ledgerHead: "Cada ano, lado a lado.", lgDistance: "Distância", lgMoving: "Tempo em movimento", lgElapsed: "Tempo total", lgSessions: "Treinos", lgIndoor: "dos quais indoor", lgPerWeek: "Por semana", lgLongest: "Mais longo", lgElev: "Ganho de elevação", lgCal: "Calorias", ytd: "até hoje",
+    ledgerTitle: "ANO A ANO", ledgerHead: "Cada ano, lado a lado.", lgWpb: "Watts por batimento", lgMpb: "Metros por batimento", lgDistance: "Distância", lgMoving: "Tempo em movimento", lgElapsed: "Tempo total", lgSessions: "Treinos", lgIndoor: "dos quais indoor", lgPerWeek: "Por semana", lgLongest: "Mais longo", lgElev: "Ganho de elevação", lgCal: "Calorias", ytd: "até hoje",
     ledgerNote: "▲▼ = variação sobre o ano anterior, por semana, para o ano atual comparar de forma justa. Em cor = melhor ano.",
     monthTitle: "MÊS A MÊS", ofMonth: "do mês", monthNote: y => `Barras = horas neste ano · contorno tracejado = ${y} · % = parte do mês treinando. Passe o mouse ou toque num mês.`,
     benchTitle: "TESTES", since: y => `desde ${y}`,
@@ -2556,6 +2556,8 @@ function NumbersSection({ lang, unitSystem, path }) {
   const [mYear, setMYear] = useState(null);
   const [hovM, setHovM] = useState(null);
   useEffect(() => { rpc("get_stats").then(d => { if (d && d.yearly) setSt(d); }); }, []);
+  const [eff, setEff] = useState([]);
+  useEffect(() => { rpc("get_efficiency").then(d => { if (Array.isArray(d)) setEff(d); }); }, []);
   const imp = unitSystem === "imperial";
   const COL = { swim: C.swim, bike: "#B3261E", run: C.run };
   const loc = lang === "pt" ? "pt-BR" : "en-US";
@@ -2581,6 +2583,7 @@ function NumbersSection({ lang, unitSystem, path }) {
     const end = yr === nowYr ? new Date() : new Date(`${yr}-12-31`);
     return Math.max(1, (end - start) / 864e5 / 7);
   };
+  const effYr = y => eff.find(e => e.yr === y);
   const metrics = [
     { k: "dist", label: `${s.lgDistance} (${dUnit})`, f: r => dist(r.dist), fmt: n0, bold: true },
     { k: "mt", label: s.lgMoving, f: r => r.mt, fmt: hm },
@@ -2590,12 +2593,20 @@ function NumbersSection({ lang, unitSystem, path }) {
     { k: "pw", label: `${s.lgPerWeek} (${dUnit})`, f: r => dist(r.dist) / weeksIn(r.yr), fmt: sport === "swim" ? n0 : n1 },
     { k: "longest", label: `${s.lgLongest} (${dUnit})`, f: r => dist(r.longest), fmt: sport === "swim" ? n0 : n1 },
     ...(sport !== "swim" ? [{ k: "elev", label: `${s.lgElev} (${eUnit})`, f: r => (imp ? r.elev * 3.28084 : r.elev), fmt: n0 }] : []),
+    ...(sport === "bike" ? [
+      { k: "ftp", label: "FTP (W)", f: r => BENCH[0].v[r.yr] || 0, fmt: v => (v ? n0(v) : "—"), rate: true, bold: true },
+      { k: "wpb", label: s.lgWpb, f: r => { const e = effYr(r.yr); return e && e.nb >= 20 ? e.bike_wpb || 0 : 0; }, fmt: v => (v ? n2(v) : "—"), rate: true },
+    ] : []),
+    ...(sport === "run" ? [
+      { k: "mpb", label: s.lgMpb, f: r => { const e = effYr(r.yr); return e && e.nr >= 20 ? e.run_mpb || 0 : 0; }, fmt: v => (v ? n2(v) : "—"), rate: true, bold: true },
+    ] : []),
   ];
   // Δ vs previous year only where both years are full (current year compared on a per-week basis)
   const delta = (m, i) => {
     if (i === 0 || ["longest", "pw", "indoor", "et"].includes(m.k)) return null;
     const a = rows[i - 1], b = rows[i];
     if (!a || b.yr - a.yr !== 1) return null;
+    if (m.rate) { const ra = m.f(a), rb = m.f(b); return ra && rb ? (rb / ra - 1) * 100 : null; }
     const va = m.f(a) / weeksIn(a.yr), vb = m.f(b) / weeksIn(b.yr);
     if (!va) return null;
     return (vb / va - 1) * 100;
@@ -2726,7 +2737,7 @@ function NumbersSection({ lang, unitSystem, path }) {
         </table>
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.ledgerNote}</div>
-      <EngineBody lang={lang} />
+      {sport !== "swim" && <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.3rem" }}>{s.effMethod}</div>}
     </Band>
     <NumbersExtras lang={lang} unitSystem={unitSystem} tab={tab} />
     </>
@@ -2994,116 +3005,6 @@ function YearHours({ lang, path, dark }) {
         </div>
       ))}
     </div>
-  );
-}
-
-function EngineBody({ lang }) {
-  const s = S[lang];
-  const loc = lang === "pt" ? "pt-BR" : "en-US";
-  const [eff, setEff] = useState(null);
-  const [hov, setHov] = useState(null);
-  useEffect(() => { rpc("get_efficiency").then(d => { if (Array.isArray(d)) setEff(d); }); }, []);
-  const mono = { fontFamily: F.mono };
-  const PTM = { Jan: "jan", Feb: "fev", Mar: "mar", Apr: "abr", May: "mai", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "set", Oct: "out", Nov: "nov", Dec: "dez" };
-  const dl = d => (lang === "pt" ? d.replace(/^[A-Z][a-z]{2}/, m => PTM[m] || m) : d);
-  const muted = C.muted, faint = C.faint, line = C.border, RED = "#B3261E";
-  // FTP step line, x by date
-  const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-  const pts = FTP_DATA.map(d => { const [m, y] = d.date.split(" '"); return { ...d, t: 2000 + Number(y) + MON[m] / 12 }; });
-  const t0 = Math.floor(pts[0].t), t1 = new Date().getFullYear() + (new Date().getMonth() + 1) / 12;
-  const W = 640, H = 200, pl = 34, pr = 14, pt = 18, pb = 24;
-  const lo = 250, hi = 360;
-  const X = t => pl + ((t - t0) / (t1 - t0)) * (W - pl - pr);
-  const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
-  let d = `M ${X(pts[0].t)} ${Y(pts[0].ftp)}`;
-  pts.forEach((p, i) => { if (i) d += ` H ${X(p.t)} V ${Y(p.ftp)}`; });
-  d += ` H ${X(t1)}`;
-  const first = pts[0], last = pts[pts.length - 1], peak = pts.reduce((a, b) => (b.ftp > a.ftp ? b : a));
-  const pct = Math.round((last.ftp / first.ftp - 1) * 100);
-  const yrs = []; for (let y = t0; y <= Math.floor(t1); y++) yrs.push(y);
-
-  const effCard = (k, label, unit, color, hrKey) => {
-    const rows = (eff || []).filter(r => r[k] && r[k === "bike_wpb" ? "nb" : "nr"] >= 20);
-    if (!rows.length) return null;
-    const vals = rows.map(r => r[k]);
-    const mx = Math.max(...vals), mn = Math.min(...vals);
-    const ch = (vals[vals.length - 1] / vals[0] - 1) * 100;
-    const hr0 = rows[0][hrKey], hr1 = rows[rows.length - 1][hrKey];
-    return (
-      <div>
-        <div style={{ ...mono, fontSize: "0.62rem", color: muted, letterSpacing: "0.12em" }}>{label}</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: "0.6rem", marginTop: "0.5rem" }}>
-          <span style={{ ...mono, fontSize: "clamp(1.8rem,4vw,2.6rem)" }}>{vals[vals.length - 1].toFixed(2)}</span>
-          <span style={{ ...mono, fontSize: "0.7rem", color: muted }}>{unit}</span>
-          <span style={{ ...mono, fontSize: "0.75rem", color: C.run, marginLeft: "auto" }}>▲ {Math.round(ch)}%</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 110, marginTop: "1.6rem" }}>
-          {rows.map((r, i) => {
-            const h = (r[k] / mx) * 100;
-            return (
-              <div key={r.yr} {...hoverProps(k + r.yr, setHov)} style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end", position: "relative", cursor: "default" }}>
-                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)), outline: hov === k + r.yr ? `1.5px solid ${C.ink}` : "none" }}>
-                  <span style={{ position: "absolute", top: -15, left: 0, right: 0, textAlign: "center", ...mono, fontSize: "0.55rem", color: muted }}>{r[k].toFixed(2)}</span>
-                </div>
-                {hov === k + r.yr && (
-                  <HoverTip style={{ bottom: `calc(${h}% + 20px)`, ...(i >= rows.length - 2 ? { right: 0 } : { left: 0 }) }}>
-                    {r.yr} · {r[k].toFixed(2)} {unit}
-                    <div style={{ opacity: 0.7, marginTop: 3 }}>{s.avgHr} {Math.round(r[hrKey])} bpm · {r[k === "bike_wpb" ? "nb" : "nr"]} {s.lgSessions.toLowerCase()}</div>
-                  </HoverTip>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ display: "flex", gap: 6, marginTop: 4 }}>{rows.map(r => <span key={r.yr} style={{ flex: 1, textAlign: "center", ...mono, fontSize: "0.55rem", color: faint }}>{r.yr}</span>)}</div>
-        <div style={{ fontSize: "0.78rem", color: muted, marginTop: "0.8rem", lineHeight: 1.5 }}>{s.effNote[k](rows[0].yr, Math.round(hr0), Math.round(hr1))}</div>
-      </div>
-    );
-  };
-
-  return (
-    <>
-      <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: muted, margin: "4.5rem 0 0.4rem" }}>{s.engineKicker}</div>
-      <div style={{ fontFamily: F.heading, fontSize: "clamp(1.4rem,2.6vw,1.9rem)", fontWeight: 700, marginBottom: "2rem" }}>{s.engineTitle}</div>
-
-      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)", gap: "3rem", alignItems: "center" }}>
-        <div>
-          <div style={{ ...mono, fontSize: "0.62rem", color: muted, letterSpacing: "0.12em" }}>FTP</div>
-          <div style={{ ...mono, fontSize: "clamp(2.2rem,5vw,3.4rem)", marginTop: "0.5rem" }}>{last.ftp} W</div>
-          <div style={{ fontSize: "0.85rem", color: muted, marginTop: "0.4rem" }}>{s.ftpSince(pct, dl(first.date))} · {pts.length} {s.tests}</div>
-        </div>
-        <div style={{ position: "relative" }}>
-          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }}>
-            {[260, 280, 300, 320, 340].map(v => <g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke={line} strokeWidth="1" /><text x={pl - 6} y={Y(v) + 3} fill={faint} fontSize="9" textAnchor="end" fontFamily="IBM Plex Mono">{v}</text></g>)}
-            {yrs.filter(y => X(y) < W - 30).map(y => <text key={y} x={X(y)} y={H - 6} fill={faint} fontSize="9" fontFamily="IBM Plex Mono">{y}</text>)}
-            <path d={d} fill="none" stroke={RED} strokeWidth="2.2" />
-            {pts.map((p, i) => (
-              <g key={i} {...hoverProps("ftp" + i, setHov)} style={{ cursor: "default" }}>
-                <circle cx={X(p.t)} cy={Y(p.ftp)} r="10" fill="transparent" />
-                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === "ftp" + i ? 4.5 : 3} fill={p === peak || p === last ? RED : C.surface} stroke={RED} strokeWidth="1.5" />
-              </g>
-            ))}
-          </svg>
-          {pts.map((p, i) => hov === "ftp" + i && (() => {
-            const prev = i ? pts[i - 1].ftp : null;
-            const right = X(p.t) / W > 0.7;
-            return (
-              <HoverTip key={i} dark style={{ top: `calc(${(Y(p.ftp) / H) * 100}% - 46px)`, ...(right ? { right: `${(1 - X(p.t) / W) * 100}%` } : { left: `${(X(p.t) / W) * 100}%` }) }}>
-                {dl(p.date)} · {p.ftp} W
-                {prev != null && <div style={{ opacity: 0.7, marginTop: 3 }}>{p.ftp - prev >= 0 ? "+" : ""}{p.ftp - prev} W {s.vsPrev}</div>}
-              </HoverTip>
-            );
-          })())}
-        </div>
-      </div>
-
-      <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "3rem", marginTop: "3.5rem" }}>
-        {effCard("bike_wpb", s.effBike, s.effBikeU, RED, "bike_hr")}
-        {effCard("run_mpb", s.effRun, s.effRunU, C.run, "run_hr")}
-      </div>
-      <div style={{ ...mono, fontSize: "0.55rem", color: faint, marginTop: "1rem" }}>{s.effMethod}</div>
-
-    </>
   );
 }
 
