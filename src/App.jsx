@@ -1943,7 +1943,7 @@ function ActivityInfoIcon() {
 /* ─── v2 STRUCTURE: story-first sections ─── */
 const S = {
   en: {
-    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "THE ENGINE", "THE WORLD"],
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE NUMBERS", "YEAR BY YEAR", "RECORDS", "THE CLOCK", "THE GARAGE", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
@@ -1975,18 +1975,18 @@ const S = {
     funBeatsU: "million heartbeats", funBeats: "Counted only while training.",
     funIronU: "Ironmans' worth", funIron: (a, b, c) => `Enough for ${a} Ironman swims, ${b} rides and ${c} marathons. The run runs out first.`,
     funSince: "Every swim, ride and run on Strava. Updates with every upload.",
-    ledgerTitle: "THE LEDGER", lgDistance: "Distance", lgMoving: "Moving time", lgElapsed: "Elapsed time", lgSessions: "Sessions", lgIndoor: "of which indoors", lgPerWeek: "Per week", lgLongest: "Longest", lgElev: "Elevation gain", lgCal: "Calories", ytd: "ytd",
+    ledgerTitle: "YEAR BY YEAR", ledgerHead: "Every year, side by side.", lgDistance: "Distance", lgMoving: "Moving time", lgElapsed: "Elapsed time", lgSessions: "Sessions", lgIndoor: "of which indoors", lgPerWeek: "Per week", lgLongest: "Longest", lgElev: "Elevation gain", lgCal: "Calories", ytd: "ytd",
     ledgerNote: "▲▼ = change on the year before, per week, so the current year compares fairly. Coloured = best year.",
     monthTitle: "MONTH BY MONTH", ofMonth: "of the month", monthNote: y => `Bars = hours this year · dashed outline = ${y} · % = share of the month spent training. Hover or tap a month.`,
     benchTitle: "BENCHMARKS", since: y => `since ${y}`,
     bench: { ftp: ["FTP", "functional threshold power"], wkg: ["Watts per kilo", "FTP ÷ body weight"], t2000: ["T2000", "2,000 m swim test"], t12: ["T12'", "12-minute run test, pace"] },
     avgHr: "avg HR", vsPrev: "vs previous test", tests: "tests", effBike: "BIKE · WATTS PER HEARTBEAT", effBikeU: "W / bpm", effRun: "RUN · METRES PER HEARTBEAT", effRunU: "m / beat",
-    recTitle: "PERSONAL RECORDS", recRun: "RUN · BEST EFFORTS", recBike: "BIKE · BEST EFFORTS", recBig: "BIGGEST DAYS", recNote: "From Strava best efforts. New records appear on their own after each upload.",
+    recTitle: "PERSONAL RECORDS", recHead: "The fastest I have ever been.", recRun: "RUN · BEST EFFORTS", recBike: "BIKE · BEST EFFORTS", recBig: "BIGGEST DAYS", recNote: "From Strava best efforts. New records appear on their own after each upload.",
     bigRide: "longest ride", bigClimb: "most climbing in a ride", bigRun: "longest run", bigSwim: "longest swim", bigSwimT: "longest time in the water",
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 mile", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Half marathon", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
-    clockTitle: "THE TRAINING CLOCK", all: "ALL", sessions: "sessions", clockSum: (h, d) => `Most sessions start at ${h}. ${d} is the busiest day.`, clockNote: "Start time of every swim, ride and run on Strava. Hover or tap a bar.", clockByHr: "SESSIONS BY START TIME", clockByDow: "HOURS BY WEEKDAY", clockEarly: p => `${p}% of all sessions start before 7 AM.`,
+    clockTitle: "THE TRAINING CLOCK", clockHead: "When the work gets done.", all: "ALL", sessions: "sessions", clockSum: (h, d) => `Most sessions start at ${h}. ${d} is the busiest day.`, clockNote: "Start time of every swim, ride and run on Strava. Hover or tap a bar.", clockByHr: "SESSIONS BY START TIME", clockByDow: "HOURS BY WEEKDAY", clockEarly: p => `${p}% of all sessions start before 7 AM.`,
     dowLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], dowS: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-    garageTitle: "THE GARAGE", bikes: "BIKES", shoes: "SHOES", retired: "retired", inUse: "in use", inUseH: "IN USE", retiredH: "RETIRED", garageNote: "Total distance per bike and pair of shoes, as logged on Strava.",
+    garageTitle: "THE GARAGE", garageHead: "What carried me here.", bikes: "BIKES", shoes: "SHOES", retired: "retired", inUse: "in use", inUseH: "IN USE", retiredH: "RETIRED", garageNote: "Total distance per bike and pair of shoes, as logged on Strava.",
     effNote: { bike_wpb: (y, a, b) => `More power for the same heartbeat. Average ride HR went from ${a} to ${b} bpm since ${y}.`, run_mpb: (y, a, b) => `Further for every beat. Average run HR went from ${a} to ${b} bpm since ${y}.` },
     effMethod: "Efficiency = time-weighted average power (or speed) ÷ heart rate, rides over 45 min and runs over 30 min with HR. Years with 20+ sessions.",
     engineKicker: "THE ENGINE", engineTitle: "What the hours built.",
@@ -1996,7 +1996,7 @@ const S = {
     sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
   },
   pt: {
-    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "O MOTOR", "O MUNDO"],
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "OS NÚMEROS", "ANO A ANO", "RECORDES", "O RELÓGIO", "A GARAGEM", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
@@ -2028,18 +2028,18 @@ const S = {
     funBeatsU: "milhões de batimentos", funBeats: "Contados só durante os treinos.",
     funIronU: "Ironmans", funIron: (a, b, c) => `Dá para ${a} natações de Ironman, ${b} pedais e ${c} maratonas. A corrida acaba primeiro.`,
     funSince: "Toda natação, pedal e corrida no Strava. Atualiza a cada upload.",
-    ledgerTitle: "O LIVRO-CAIXA", lgDistance: "Distância", lgMoving: "Tempo em movimento", lgElapsed: "Tempo total", lgSessions: "Treinos", lgIndoor: "dos quais indoor", lgPerWeek: "Por semana", lgLongest: "Mais longo", lgElev: "Ganho de elevação", lgCal: "Calorias", ytd: "até hoje",
+    ledgerTitle: "ANO A ANO", ledgerHead: "Cada ano, lado a lado.", lgDistance: "Distância", lgMoving: "Tempo em movimento", lgElapsed: "Tempo total", lgSessions: "Treinos", lgIndoor: "dos quais indoor", lgPerWeek: "Por semana", lgLongest: "Mais longo", lgElev: "Ganho de elevação", lgCal: "Calorias", ytd: "até hoje",
     ledgerNote: "▲▼ = variação sobre o ano anterior, por semana, para o ano atual comparar de forma justa. Em cor = melhor ano.",
     monthTitle: "MÊS A MÊS", ofMonth: "do mês", monthNote: y => `Barras = horas neste ano · contorno tracejado = ${y} · % = parte do mês treinando. Passe o mouse ou toque num mês.`,
     benchTitle: "TESTES", since: y => `desde ${y}`,
     bench: { ftp: ["FTP", "potência de limiar funcional"], wkg: ["Watts por quilo", "FTP ÷ peso"], t2000: ["T2000", "teste de 2.000 m na natação"], t12: ["T12'", "teste de 12 minutos na corrida, pace"] },
     avgHr: "FC média", vsPrev: "vs teste anterior", tests: "testes", effBike: "BIKE · WATTS POR BATIMENTO", effBikeU: "W / bpm", effRun: "CORRIDA · METROS POR BATIMENTO", effRunU: "m / bat.",
-    recTitle: "RECORDES PESSOAIS", recRun: "CORRIDA · MELHORES MARCAS", recBike: "BIKE · MELHORES MARCAS", recBig: "MAIORES DIAS", recNote: "Das melhores marcas do Strava. Recordes novos aparecem sozinhos a cada treino enviado.",
+    recTitle: "RECORDES PESSOAIS", recHead: "O mais rápido que já fui.", recRun: "CORRIDA · MELHORES MARCAS", recBike: "BIKE · MELHORES MARCAS", recBig: "MAIORES DIAS", recNote: "Das melhores marcas do Strava. Recordes novos aparecem sozinhos a cada treino enviado.",
     bigRide: "pedal mais longo", bigClimb: "maior subida num pedal", bigRun: "corrida mais longa", bigSwim: "natação mais longa", bigSwimT: "mais tempo na água",
     recLbl: { "400m": "400 m", "1K": "1 km", "1 mile": "1 milha", "5K": "5 km", "10K": "10 km", "Half-Marathon": "Meia maratona", "30K": "30 km", "40K": "40 km", "90K": "90 km", "100K": "100 km", "180K": "180 km" },
-    clockTitle: "O RELÓGIO DO TREINO", all: "TUDO", sessions: "treinos", clockSum: (h, d) => `A maioria dos treinos começa às ${h}. ${d} é o dia mais cheio.`, clockNote: "Horário de início de cada natação, pedal e corrida no Strava. Passe o mouse ou toque numa barra.", clockByHr: "TREINOS POR HORÁRIO DE INÍCIO", clockByDow: "HORAS POR DIA DA SEMANA", clockEarly: p => `${p}% de todos os treinos começam antes das 7h.`,
+    clockTitle: "O RELÓGIO DO TREINO", clockHead: "Quando o treino acontece.", all: "TUDO", sessions: "treinos", clockSum: (h, d) => `A maioria dos treinos começa às ${h}. ${d} é o dia mais cheio.`, clockNote: "Horário de início de cada natação, pedal e corrida no Strava. Passe o mouse ou toque numa barra.", clockByHr: "TREINOS POR HORÁRIO DE INÍCIO", clockByDow: "HORAS POR DIA DA SEMANA", clockEarly: p => `${p}% de todos os treinos começam antes das 7h.`,
     dowLong: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"], dowS: ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"],
-    garageTitle: "A GARAGEM", bikes: "BIKES", shoes: "TÊNIS", retired: "aposentado", inUse: "em uso", inUseH: "EM USO", retiredH: "APOSENTADOS", garageNote: "Distância total de cada bike e par de tênis, como registrado no Strava.",
+    garageTitle: "A GARAGEM", garageHead: "O que me trouxe até aqui.", bikes: "BIKES", shoes: "TÊNIS", retired: "aposentado", inUse: "em uso", inUseH: "EM USO", retiredH: "APOSENTADOS", garageNote: "Distância total de cada bike e par de tênis, como registrado no Strava.",
     effNote: { bike_wpb: (y, a, b) => `Mais potência para o mesmo batimento. FC média nos pedais foi de ${a} para ${b} bpm desde ${y}.`, run_mpb: (y, a, b) => `Mais longe a cada batimento. FC média nas corridas foi de ${a} para ${b} bpm desde ${y}.` },
     effMethod: "Eficiência = potência (ou velocidade) média ponderada pelo tempo ÷ FC, pedais acima de 45 min e corridas acima de 30 min com FC. Anos com 20+ treinos.",
     engineKicker: "O MOTOR", engineTitle: "O que as horas construíram.",
@@ -2626,6 +2626,7 @@ function NumbersSection({ lang, unitSystem, path }) {
   const sub = t => <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: C.muted, margin: "3.5rem 0 1rem" }}>{t}</div>;
 
   return (
+    <>
     <Band id="numbers">
       <Kicker>{s.numbersKicker}</Kicker>
       <BigTitle mb="1rem">{s.numbersTitle}</BigTitle>
@@ -2648,43 +2649,6 @@ function NumbersSection({ lang, unitSystem, path }) {
       {sub(s.hoursLabel)}
       <YearHours lang={lang} path={path} />
 
-      {/* ledger */}
-      {sub(s.ledgerTitle)}
-      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem" }}>
-        {["swim", "bike", "run"].map(k => tab(k, s[k].toUpperCase(), sport === k, setSport))}
-      </div>
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", ...mono, fontSize: "0.72rem", minWidth: 560 }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: "left", padding: "0.5rem 0.5rem 0.5rem 0", fontWeight: 400, color: C.muted, fontSize: "0.6rem" }} />
-              {years.map(y => <th key={y} style={{ textAlign: "right", padding: "0.5rem", fontFamily: F.heading, fontSize: "1.05rem", fontWeight: 800, color: C.ink }}>{y}{y === nowYr && <span style={{ ...mono, fontSize: "0.5rem", color: C.faint, fontWeight: 400 }}> {s.ytd}</span>}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {metrics.map(m => {
-              const vals = rows.map(m.f);
-              const top = Math.max(...vals);
-              return (
-                <tr key={m.k} style={{ borderTop: `1px solid ${C.border}` }}>
-                  <td style={{ padding: "0.55rem 0.5rem 0.55rem 0", color: m.dim ? C.faint : C.muted, fontFamily: F.body, fontSize: "0.78rem", whiteSpace: "nowrap", borderLeft: m.bold ? `3px solid ${COL[sport]}` : "none", paddingLeft: m.bold ? 8 : 11 }}>{m.label}</td>
-                  {rows.map((r, i) => {
-                    const v = vals[i], d = delta(m, i);
-                    const isTop = v === top && v > 0 && !["et", "cal", "indoor"].includes(m.k);
-                    return (
-                      <td key={r.yr} style={{ textAlign: "right", padding: "0.55rem 0.5rem", whiteSpace: "nowrap", color: m.dim ? C.muted : C.ink, fontWeight: m.bold ? 600 : 400 }}>
-                        <span style={{ color: isTop ? COL[sport] : undefined, fontWeight: isTop ? 600 : undefined }}>{m.fmt(v)}</span>
-                        {d != null && Math.abs(d) >= 1 && <span style={{ fontSize: "0.55rem", marginLeft: 5, color: d > 0 ? C.run : C.faint }}>{d > 0 ? "▲" : "▼"}{Math.abs(Math.round(d))}%</span>}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.ledgerNote}</div>
 
       {/* month by month */}
       {sub(s.monthTitle)}
@@ -2723,9 +2687,48 @@ function NumbersSection({ lang, unitSystem, path }) {
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.monthNote(yr - 1)}</div>
 
-      <NumbersExtras lang={lang} unitSystem={unitSystem} sub={sub} tab={tab} />
-
     </Band>
+    <Band id="ledger" bg={C.surface}>
+      <Kicker>{s.ledgerTitle}</Kicker>
+      <BigTitle mb="1.5rem">{s.ledgerHead}</BigTitle>
+      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1rem" }}>
+        {["swim", "bike", "run"].map(k => tab(k, s[k].toUpperCase(), sport === k, setSport))}
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", ...mono, fontSize: "0.72rem", minWidth: 560 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: "0.5rem 0.5rem 0.5rem 0", fontWeight: 400, color: C.muted, fontSize: "0.6rem" }} />
+              {years.map(y => <th key={y} style={{ textAlign: "right", padding: "0.5rem", fontFamily: F.heading, fontSize: "1.05rem", fontWeight: 800, color: C.ink }}>{y}{y === nowYr && <span style={{ ...mono, fontSize: "0.5rem", color: C.faint, fontWeight: 400 }}> {s.ytd}</span>}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {metrics.map(m => {
+              const vals = rows.map(m.f);
+              const top = Math.max(...vals);
+              return (
+                <tr key={m.k} style={{ borderTop: `1px solid ${C.border}` }}>
+                  <td style={{ padding: "0.55rem 0.5rem 0.55rem 0", color: m.dim ? C.faint : C.muted, fontFamily: F.body, fontSize: "0.78rem", whiteSpace: "nowrap", borderLeft: m.bold ? `3px solid ${COL[sport]}` : "none", paddingLeft: m.bold ? 8 : 11 }}>{m.label}</td>
+                  {rows.map((r, i) => {
+                    const v = vals[i], d = delta(m, i);
+                    const isTop = v === top && v > 0 && !["et", "cal", "indoor"].includes(m.k);
+                    return (
+                      <td key={r.yr} style={{ textAlign: "right", padding: "0.55rem 0.5rem", whiteSpace: "nowrap", color: m.dim ? C.muted : C.ink, fontWeight: m.bold ? 600 : 400 }}>
+                        <span style={{ color: isTop ? COL[sport] : undefined, fontWeight: isTop ? 600 : undefined }}>{m.fmt(v)}</span>
+                        {d != null && Math.abs(d) >= 1 && <span style={{ fontSize: "0.55rem", marginLeft: 5, color: d > 0 ? C.run : C.faint }}>{d > 0 ? "▲" : "▼"}{Math.abs(Math.round(d))}%</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.ledgerNote}</div>
+    </Band>
+    <NumbersExtras lang={lang} unitSystem={unitSystem} tab={tab} />
+    </>
   );
 }
 
@@ -2739,7 +2742,7 @@ const gearModel = g => {
   if (!g.model || g.name.toLowerCase().includes(g.model.toLowerCase())) return null;
   return [g.brand, g.model].filter(Boolean).join(" ");
 };
-function NumbersExtras({ lang, unitSystem, sub, tab }) {
+function NumbersExtras({ lang, unitSystem, tab }) {
   const s = S[lang];
   const [x, setX] = useState(null);
   const [hov, setHov] = useState(null);
@@ -2851,8 +2854,9 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
 
   return (
     <>
-      {/* records */}
-      {sub(s.recTitle)}
+      <Band id="records">
+      <Kicker>{s.recTitle}</Kicker>
+      <BigTitle mb="0.5rem">{s.recHead}</BigTitle>
       {lbl(s.recRun)}
       {grid((x.run || []).map(r => tile(r.k, s.recLbl[r.k] || r.k, clock(r.t), pace(r.t, REC_KM[r.k]), COL.run, mon(r.d))))}
       {lbl(s.recBike)}
@@ -2865,9 +2869,11 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
         b.swim_longest && tile("sl", s.bigSwim, imp ? <>{n0(b.swim_longest.v * 1.09361)}{u("yd")}</> : <>{n0(b.swim_longest.v)}{u("m")}</>, mon(b.swim_longest.d), COL.swim),
       ].filter(Boolean))}
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.recNote}</div>
+      </Band>
 
-      {/* training clock */}
-      {sub(s.clockTitle)}
+      <Band id="clock" bg={C.surface}>
+      <Kicker>{s.clockTitle}</Kicker>
+      <BigTitle mb="1.25rem">{s.clockHead}</BigTitle>
       <div style={{ fontSize: "0.95rem", marginBottom: "0.4rem" }}>{s.clockSum(hrLabel(topHr), s.dowLong[topDow])}</div>
       <div style={{ fontSize: "0.85rem", color: C.muted, marginBottom: "0.5rem" }}>{s.clockEarly(n0((before7 / allN) * 100))}</div>
       <div className="m-garage" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "2.5rem" }}>
@@ -2890,14 +2896,17 @@ function NumbersExtras({ lang, unitSystem, sub, tab }) {
         {SP.map(sp => <span key={sp}><span style={{ display: "inline-block", width: 8, height: 8, background: COL[sp], marginRight: 5 }} />{s[sp]}</span>)}
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.clockNote}</div>
+      </Band>
 
-      {/* garage */}
-      {sub(s.garageTitle)}
+      <Band id="garage">
+      <Kicker>{s.garageTitle}</Kicker>
+      <BigTitle mb="1.5rem">{s.garageHead}</BigTitle>
       <div className="m-garage" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.5rem" }}>
         {gearList("bike")}
         {gearList("shoe")}
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.garageNote}</div>
+      </Band>
     </>
   );
 }
@@ -3097,7 +3106,7 @@ function EngineSection({ lang }) {
   );
 }
 
-const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "engine", "geography"];
+const V2_NAV_IDS = ["road", "week", "seasons", "engine", "numbers", "ledger", "records", "clock", "garage", "geography"];
 
 export default function App() {
   const [hero, setHero] = useState(null);
@@ -3158,12 +3167,12 @@ export default function App() {
       {/* NAV */}
       <nav className="m-nav" style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(237,232,220,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem", height: 50 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink }}><span style={{ color: C.green }}>修行</span> BRUNO SILVA</span>
+          <span style={{ fontFamily: F.heading, fontSize: "0.95rem", fontWeight: 800, color: C.ink, whiteSpace: "nowrap" }}><span style={{ color: C.green }}>修行</span> BRUNO SILVA</span>
           {lastSync && <span className="m-nav-brand-sync" style={{ fontFamily: F.mono, fontSize: "0.55rem", color: C.faint }}>{T[lang].synced(fmtSync(lastSync)).slice(2)}</span>}
         </div>
-        <div className="m-nav-buttons m-desktop-only" style={{ display: "flex", gap: "2rem" }}>
+        <div className="m-nav-buttons m-desktop-only" style={{ display: "flex", gap: "clamp(0.8rem, 1.5vw, 2rem)" }}>
           {NAV_IDS.map((id, i) => (
-            <button key={id} onClick={() => goto(id)} style={{ background: "none", border: "none", borderBottom: `1.5px solid ${active === id ? C.green : "transparent"}`, padding: "4px 0", cursor: "pointer", fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.15em", textTransform: "uppercase", color: active === id ? C.green : C.muted, transition: "all 0.15s" }}>
+            <button key={id} onClick={() => goto(id)} style={{ background: "none", border: "none", borderBottom: `1.5px solid ${active === id ? C.green : "transparent"}`, padding: "4px 0", cursor: "pointer", fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.15em", textTransform: "uppercase", whiteSpace: "nowrap", color: active === id ? C.green : C.muted, transition: "all 0.15s" }}>
               {S[lang].nav[NAV_IDS.indexOf(id)]}
             </button>
           ))}
@@ -3197,8 +3206,8 @@ export default function App() {
       <RoadSection lang={lang} unitSystem={unitSystem} />
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
-      <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />
       <EngineSection lang={lang} />
+      <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />
 
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
 
