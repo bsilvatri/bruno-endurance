@@ -2594,7 +2594,7 @@ function NumbersSection({ lang, unitSystem, path }) {
     { k: "longest", label: `${s.lgLongest} (${dUnit})`, f: r => dist(r.longest), fmt: sport === "swim" ? n0 : n1 },
     ...(sport !== "swim" ? [{ k: "elev", label: `${s.lgElev} (${eUnit})`, f: r => (imp ? r.elev * 3.28084 : r.elev), fmt: n0 }] : []),
     ...(sport === "bike" ? [
-      { k: "ftp", label: "FTP (W)", f: r => BENCH[0].v[r.yr] || 0, fmt: v => (v ? n0(v) : "—"), rate: true, bold: true },
+      { k: "ftp", label: "FTP (W)", f: r => { const ys = Object.keys(BENCH[0].v).map(Number).filter(y => y <= r.yr); return ys.length ? BENCH[0].v[Math.max(...ys)] : 0; }, fmt: v => (v ? n0(v) : "—"), rate: true, bold: true },
       { k: "wpb", label: s.lgWpb, f: r => { const e = effYr(r.yr); return e && e.nb >= 20 ? e.bike_wpb || 0 : 0; }, fmt: v => (v ? n2(v) : "—"), rate: true },
     ] : []),
     ...(sport === "run" ? [
