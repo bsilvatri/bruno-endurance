@@ -1943,7 +1943,7 @@ function ActivityInfoIcon() {
 /* ─── v2 STRUCTURE: story-first sections ─── */
 const S = {
   en: {
-    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE ENGINE", "THE NUMBERS", "YEAR BY YEAR", "RECORDS", "THE CLOCK", "THE GARAGE", "THE WORLD"],
+    nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "YEAR BY YEAR", "RECORDS", "THE CLOCK", "THE GARAGE", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
@@ -1996,7 +1996,7 @@ const S = {
     sport: { Swim: "Swim", Ride: "Ride", VirtualRide: "Indoor bike", Run: "Run", Workout: "Workout", WeightTraining: "Strength", Walk: "Walk" },
   },
   pt: {
-    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "O MOTOR", "OS NÚMEROS", "ANO A ANO", "RECORDES", "O RELÓGIO", "A GARAGEM", "O MUNDO"],
+    nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "ANO A ANO", "RECORDES", "O RELÓGIO", "A GARAGEM", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
@@ -2726,6 +2726,7 @@ function NumbersSection({ lang, unitSystem, path }) {
         </table>
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.ledgerNote}</div>
+      <EngineBody lang={lang} />
     </Band>
     <NumbersExtras lang={lang} unitSystem={unitSystem} tab={tab} />
     </>
@@ -2869,6 +2870,8 @@ function NumbersExtras({ lang, unitSystem, tab }) {
         b.swim_longest && tile("sl", s.bigSwim, imp ? <>{n0(b.swim_longest.v * 1.09361)}{u("yd")}</> : <>{n0(b.swim_longest.v)}{u("m")}</>, mon(b.swim_longest.d), COL.swim),
       ].filter(Boolean))}
       <div style={{ ...mono, fontSize: "0.55rem", color: C.faint, marginTop: "0.6rem" }}>{s.recNote}</div>
+      {lbl(s.benchTitle)}
+      <BenchList lang={lang} skip={["ftp"]} />
       </Band>
 
       <Band id="clock" bg={C.surface}>
@@ -2994,7 +2997,7 @@ function YearHours({ lang, path, dark }) {
   );
 }
 
-function EngineSection({ lang }) {
+function EngineBody({ lang }) {
   const s = S[lang];
   const loc = lang === "pt" ? "pt-BR" : "en-US";
   const [eff, setEff] = useState(null);
@@ -3003,7 +3006,7 @@ function EngineSection({ lang }) {
   const mono = { fontFamily: F.mono };
   const PTM = { Jan: "jan", Feb: "fev", Mar: "mar", Apr: "abr", May: "mai", Jun: "jun", Jul: "jul", Aug: "ago", Sep: "set", Oct: "out", Nov: "nov", Dec: "dez" };
   const dl = d => (lang === "pt" ? d.replace(/^[A-Z][a-z]{2}/, m => PTM[m] || m) : d);
-  const muted = "#BDB5A6", faint = "#8F887B", line = "#3A3833";
+  const muted = C.muted, faint = C.faint, line = C.border, RED = "#B3261E";
   // FTP step line, x by date
   const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   const pts = FTP_DATA.map(d => { const [m, y] = d.date.split(" '"); return { ...d, t: 2000 + Number(y) + MON[m] / 12 }; });
@@ -3032,18 +3035,18 @@ function EngineSection({ lang }) {
         <div style={{ display: "flex", alignItems: "baseline", gap: "0.6rem", marginTop: "0.5rem" }}>
           <span style={{ ...mono, fontSize: "clamp(1.8rem,4vw,2.6rem)" }}>{vals[vals.length - 1].toFixed(2)}</span>
           <span style={{ ...mono, fontSize: "0.7rem", color: muted }}>{unit}</span>
-          <span style={{ ...mono, fontSize: "0.75rem", color: "#9DBE84", marginLeft: "auto" }}>▲ {Math.round(ch)}%</span>
+          <span style={{ ...mono, fontSize: "0.75rem", color: C.run, marginLeft: "auto" }}>▲ {Math.round(ch)}%</span>
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 110, marginTop: "1.6rem" }}>
           {rows.map((r, i) => {
             const h = (r[k] / mx) * 100;
             return (
               <div key={r.yr} {...hoverProps(k + r.yr, setHov)} style={{ flex: 1, height: "100%", display: "flex", alignItems: "flex-end", position: "relative", cursor: "default" }}>
-                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)), outline: hov === k + r.yr ? `1.5px solid ${C.bg}` : "none" }}>
+                <div style={{ position: "relative", width: "100%", height: `${h}%`, background: color, opacity: 0.45 + 0.55 * ((r[k] - mn) / ((mx - mn) || 1)), outline: hov === k + r.yr ? `1.5px solid ${C.ink}` : "none" }}>
                   <span style={{ position: "absolute", top: -15, left: 0, right: 0, textAlign: "center", ...mono, fontSize: "0.55rem", color: muted }}>{r[k].toFixed(2)}</span>
                 </div>
                 {hov === k + r.yr && (
-                  <HoverTip dark style={{ bottom: `calc(${h}% + 20px)`, ...(i >= rows.length - 2 ? { right: 0 } : { left: 0 }) }}>
+                  <HoverTip style={{ bottom: `calc(${h}% + 20px)`, ...(i >= rows.length - 2 ? { right: 0 } : { left: 0 }) }}>
                     {r.yr} · {r[k].toFixed(2)} {unit}
                     <div style={{ opacity: 0.7, marginTop: 3 }}>{s.avgHr} {Math.round(r[hrKey])} bpm · {r[k === "bike_wpb" ? "nb" : "nr"]} {s.lgSessions.toLowerCase()}</div>
                   </HoverTip>
@@ -3059,9 +3062,9 @@ function EngineSection({ lang }) {
   };
 
   return (
-    <Band id="engine" bg={C.ink} color={C.bg}>
-      <Kicker color="#E0574D">{s.engineKicker}</Kicker>
-      <BigTitle>{s.engineTitle}</BigTitle>
+    <>
+      <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: muted, margin: "4.5rem 0 0.4rem" }}>{s.engineKicker}</div>
+      <div style={{ fontFamily: F.heading, fontSize: "clamp(1.4rem,2.6vw,1.9rem)", fontWeight: 700, marginBottom: "2rem" }}>{s.engineTitle}</div>
 
       <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)", gap: "3rem", alignItems: "center" }}>
         <div>
@@ -3073,11 +3076,11 @@ function EngineSection({ lang }) {
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }}>
             {[260, 280, 300, 320, 340].map(v => <g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke={line} strokeWidth="1" /><text x={pl - 6} y={Y(v) + 3} fill={faint} fontSize="9" textAnchor="end" fontFamily="IBM Plex Mono">{v}</text></g>)}
             {yrs.filter(y => X(y) < W - 30).map(y => <text key={y} x={X(y)} y={H - 6} fill={faint} fontSize="9" fontFamily="IBM Plex Mono">{y}</text>)}
-            <path d={d} fill="none" stroke="#E0574D" strokeWidth="2.2" />
+            <path d={d} fill="none" stroke={RED} strokeWidth="2.2" />
             {pts.map((p, i) => (
               <g key={i} {...hoverProps("ftp" + i, setHov)} style={{ cursor: "default" }}>
                 <circle cx={X(p.t)} cy={Y(p.ftp)} r="10" fill="transparent" />
-                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === "ftp" + i ? 4.5 : 3} fill={p === peak || p === last ? "#E0574D" : C.ink} stroke="#E0574D" strokeWidth="1.5" />
+                <circle cx={X(p.t)} cy={Y(p.ftp)} r={hov === "ftp" + i ? 4.5 : 3} fill={p === peak || p === last ? RED : C.surface} stroke={RED} strokeWidth="1.5" />
               </g>
             ))}
           </svg>
@@ -3095,18 +3098,16 @@ function EngineSection({ lang }) {
       </div>
 
       <div className="m-engine" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: "3rem", marginTop: "3.5rem" }}>
-        {effCard("bike_wpb", s.effBike, s.effBikeU, "#E0574D", "bike_hr")}
-        {effCard("run_mpb", s.effRun, s.effRunU, "#9DBE84", "run_hr")}
+        {effCard("bike_wpb", s.effBike, s.effBikeU, RED, "bike_hr")}
+        {effCard("run_mpb", s.effRun, s.effRunU, C.run, "run_hr")}
       </div>
       <div style={{ ...mono, fontSize: "0.55rem", color: faint, marginTop: "1rem" }}>{s.effMethod}</div>
 
-      <div style={{ ...mono, fontSize: "0.62rem", letterSpacing: "0.16em", color: muted, margin: "3.5rem 0 1rem" }}>{s.benchTitle}</div>
-      <BenchList lang={lang} dark skip={["ftp"]} />
-    </Band>
+    </>
   );
 }
 
-const V2_NAV_IDS = ["road", "week", "seasons", "engine", "numbers", "ledger", "records", "clock", "garage", "geography"];
+const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "ledger", "records", "clock", "garage", "geography"];
 
 export default function App() {
   const [hero, setHero] = useState(null);
@@ -3206,7 +3207,6 @@ export default function App() {
       <RoadSection lang={lang} unitSystem={unitSystem} />
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
-      <EngineSection lang={lang} />
       <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />
 
       <div className="m-page-wrap" style={{ maxWidth: 980, margin: "0 auto", padding: "0 2rem" }}>
