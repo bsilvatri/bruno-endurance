@@ -1949,6 +1949,10 @@ const S = {
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
+    d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
+    d1Text: "In November 2021 I signed up for 70.3 Cascais with no running shoes, no bike, and no swimming since 2009. Nine months to get ready. On January 18, 2022 I went out for my first run. I was miserable from start to finish and had no idea how I would ever finish a 70.3.",
+    d1Then: "DAY 1", d1Now: "TODAY", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
+    d1Delta: (p, h, x) => `${p} faster per ${x}, with the heart ${h} beats lower.`,
     road: [
       { when: "2022", title: "First run", text: "January 18, 2022" },
       { when: "2022", title: "First 70.3", text: "Cascais, 4:48:04. 270 days trained." },
@@ -1998,6 +2002,10 @@ const S = {
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
+    d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
+    d1Text: "Em novembro de 2021 me inscrevi no 70.3 de Cascais sem ter tênis de corrida, sem bike e sem nadar desde 2009. Nove meses para me preparar. No dia 18 de janeiro de 2022 saí para a primeira corrida. Foi miserável do início ao fim, e eu não fazia ideia de como um dia completaria um 70.3.",
+    d1Then: "DIA 1", d1Now: "HOJE", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
+    d1Delta: (p, h, x) => `${p} mais rápido por ${x}, com o coração ${h} batimentos mais baixo.`,
     road: [
       { when: "2022", title: "Primeira corrida", text: "18 de Janeiro, 2022" },
       { when: "2022", title: "Primeiro 70.3", text: "Cascais, 4:48:04. 270 dias de treino." },
@@ -2090,7 +2098,67 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   );
 }
 
-function RoadSection({ lang }) {
+const DAY_ONE_ID = 6545032601;
+const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline";
+function RouteTrace({ poly, color, h = 150 }) {
+  const pts = decodePoly(poly);
+  if (pts.length < 2) return <div style={{ height: h }} />;
+  const k = Math.cos(pts[0][1] * Math.PI / 180);
+  const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const span = Math.max(x1 - x0, y1 - y0) || 1, pad = span * 0.06;
+  const d = xs.map((x, i) => `${i ? "L" : "M"}${(x - x0).toFixed(6)} ${(ys[i] - y0).toFixed(6)}`).join(" ");
+  return (
+    <svg viewBox={`${-pad} ${-pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: h, display: "block" }}>
+      <path d={d} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+function DayOne({ lang, unitSystem }) {
+  const s = S[lang];
+  const [runs, setRuns] = useState(null);
+  useEffect(() => {
+    Promise.all([
+      q(`activities?select=${D1_COLS}&id=eq.${DAY_ONE_ID}`),
+      q(`activities?select=${D1_COLS}&sport_type=eq.Run&trainer=eq.false&distance=gte.5000&average_heartrate=gt.0&map_summary_polyline=neq.&order=start_date_local.desc&limit=1`),
+    ]).then(([a, b]) => { if (Array.isArray(a) && a[0] && Array.isArray(b) && b[0]) setRuns([a[0], b[0]]); }).catch(() => {});
+  }, []);
+  if (!runs) return null;
+  const imp = unitSystem === "imperial", per = imp ? 1609.344 : 1000, unit = imp ? "mi" : "km";
+  const pace = r => r.moving_time / (r.distance / per);
+  const date = r => new Date(r.start_date_local.slice(0, 10) + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { day: "numeric", month: "short", year: "numeric" }).toUpperCase().replace(/\./g, "");
+  const dist = r => (r.distance / per).toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const [a, b] = runs;
+  const dp = pace(a) - pace(b), dh = Math.round(a.average_heartrate) - Math.round(b.average_heartrate);
+  const col = (r, label, color) => (
+    <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+      <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}</div>
+      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} /></div>
+      <div style={{ display: "flex", gap: "1.75rem", flexWrap: "wrap" }}>
+        {[[dist(r), unit, s.d1Dist], [fmtPace(pace(r), ""), "/" + unit, s.d1Pace], [Math.round(r.average_heartrate), "bpm", s.d1Hr]].map(([v, u, l]) => (
+          <div key={l}>
+            <div style={{ fontFamily: F.heading, fontSize: "1.7rem", fontWeight: 700, lineHeight: 1, color }}>{v}<span style={{ fontSize: "0.8rem", marginLeft: 3, fontFamily: F.mono, fontWeight: 400 }}>{u}</span></div>
+            <div style={{ fontFamily: F.mono, fontSize: "0.66rem", color: C.muted, marginTop: "0.4rem" }}>{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div style={{ marginTop: "4.5rem", paddingTop: "3rem", borderTop: `1px solid ${C.border}` }}>
+      <Kicker>{s.d1Kicker}</Kicker>
+      <h3 style={{ fontFamily: F.heading, fontSize: "clamp(1.5rem,3vw,2.1rem)", fontWeight: 700, margin: "0 0 1rem" }}>{s.d1Title}</h3>
+      <p style={{ maxWidth: 640, margin: "0 0 2.5rem", fontSize: "0.95rem", lineHeight: 1.8, color: C.dim }}>{s.d1Text}</p>
+      <div className="m-d1" style={{ display: "flex", gap: "3.5rem", flexWrap: "wrap" }}>
+        {col(a, s.d1Then, C.muted)}
+        {col(b, s.d1Now, C.run)}
+      </div>
+      {dp > 0 && dh > 0 && <p style={{ margin: "2rem 0 0", fontFamily: F.heading, fontSize: "1.05rem" }}>{s.d1Delta(dp < 59.5 ? `${Math.round(dp)}"` : fmtPace(dp, ""), dh, unit)}</p>}
+    </div>
+  );
+}
+
+function RoadSection({ lang, unitSystem }) {
   const s = S[lang];
   return (
     <Band id="road">
@@ -2108,6 +2176,7 @@ function RoadSection({ lang }) {
           </div>
         ))}
       </div>
+      <DayOne lang={lang} unitSystem={unitSystem} />
       <p style={{ margin: "3rem 0 0", fontFamily: F.heading, fontSize: "1.1rem", color: C.green }}>{T[lang].foreword[3]}</p>
     </Band>
   );
@@ -3093,7 +3162,7 @@ export default function App() {
       )}
 
       <SplitHero lang={lang} path={path} finishes={races.filter(r => r.status === "fin").length || null} countries={countryCount} sessions={hero?.total_activities} goto={goto} />
-      <RoadSection lang={lang} />
+      <RoadSection lang={lang} unitSystem={unitSystem} />
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
       <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />
