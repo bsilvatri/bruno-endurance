@@ -1952,7 +1952,7 @@ const S = {
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
     d1Text: "In November 2021 I signed up for 70.3 Cascais with no running shoes, no bike, and no swimming since 2009. Nine months to get ready. On January 18, 2022 I went out for my first run. I was miserable from start to finish and had no idea how I would ever finish a 70.3.",
-    d1Then: "DAY 1", d1Now: "TODAY", d1Treadmill: "TREADMILL · PACE PER LAP", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
+    d1Then: "DAY 1", d1Now: "TODAY", d1Treadmill: "TREADMILL", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
     d1Delta: (p, h, x) => `${p} faster per ${x}, with the heart ${h} beats lower.`,
     road: [
       { when: "2022", title: "First run", text: "January 18, 2022" },
@@ -2006,7 +2006,7 @@ const S = {
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
     d1Text: "Em novembro de 2021 me inscrevi no 70.3 de Cascais sem ter tênis de corrida, sem bike e sem nadar desde 2009. Nove meses para me preparar. No dia 18 de janeiro de 2022 saí para a primeira corrida. Foi miserável do início ao fim, e eu não fazia ideia de como um dia completaria um 70.3.",
-    d1Then: "DIA 1", d1Now: "HOJE", d1Treadmill: "ESTEIRA · PACE POR VOLTA", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
+    d1Then: "DIA 1", d1Now: "HOJE", d1Treadmill: "ESTEIRA", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
     d1Delta: (p, h, x) => `${p} mais rápido por ${x}, com o coração ${h} batimentos mais baixo.`,
     road: [
       { when: "2022", title: "Primeira corrida", text: "18 de Janeiro, 2022" },
@@ -2139,27 +2139,28 @@ function VisitPill({ lang }) {
   );
 }
 
-// treadmill runs have no route: show each lap's pace as bars instead (faster = taller)
-function TreadmillSplits({ id, color, h, label }) {
-  const [laps, setLaps] = useState(null);
-  useEffect(() => { if (id) q(`activity_laps?select=lap_index,distance,moving_time&activity_id=eq.${id}&order=lap_index`).then(d => setLaps(Array.isArray(d) ? d.filter(l => l.distance > 200 && l.moving_time > 0) : [])).catch(() => setLaps([])); }, [id]);
-  const sp = (laps || []).map(l => l.distance / l.moving_time);
-  const mx = Math.max(...sp, 0.1), mn = Math.min(...sp, mx);
-  const lo = mn - (mx - mn) * 0.6 - 0.05;
+// treadmill runs have no route: a runner-on-a-treadmill pictogram in the same line style
+function TreadmillIcon({ color, h, label }) {
   return (
-    <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-      {sp.length > 1 && (
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: h - 26, borderBottom: `1.5px solid ${color}` }}>
-          {sp.map((v, i) => <div key={i} style={{ flex: 1, height: `${((v - lo) / (mx - lo)) * 100}%`, background: color, opacity: 0.35 + 0.65 * ((v - mn) / ((mx - mn) || 1)) }} />)}
-        </div>
-      )}
-      <div style={{ fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.16em", color, opacity: 0.8, marginTop: 8 }}>{label}</div>
+    <div style={{ height: h, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      <svg viewBox="0 0 120 120" style={{ height: h - 30, width: "auto", display: "block" }} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="54" cy="16" r="9" fill={color} stroke="none" />
+        <path d="M50 32 L45 62" />
+        <path d="M34 38 L50 32 L62 44 L74 36" />
+        <path d="M34 38 L28 50" />
+        <path d="M45 62 L64 76 L64 100" />
+        <path d="M45 62 L36 86 L14 94" />
+        <path d="M80 50 L98 34 L90 22" />
+        <path d="M98 34 L108 56 L98 104" />
+        <path d="M10 106 L98 106" />
+      </svg>
+      <div style={{ fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.16em", color, opacity: 0.8 }}>{label}</div>
     </div>
   );
 }
 function RouteTrace({ poly, color, h = 150, empty, id }) {
   const pts = decodePoly(poly);
-  if (pts.length < 2) return <TreadmillSplits id={id} color={color} h={h} label={empty} />;
+  if (pts.length < 2) return <TreadmillIcon color={color} h={h} label={empty} />;
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
