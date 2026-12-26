@@ -1951,7 +1951,7 @@ const S = {
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
     d1Text: "In November 2021 I signed up for 70.3 Cascais with no running shoes, no bike, and no swimming since 2009. Nine months to get ready. On January 18, 2022 I went out for my first run. I was miserable from start to finish and had no idea how I would ever finish a 70.3.",
-    d1Then: "DAY 1", d1Now: "TODAY", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
+    d1Then: "DAY 1", d1Now: "TODAY", d1Treadmill: "TREADMILL", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
     d1Delta: (p, h, x) => `${p} faster per ${x}, with the heart ${h} beats lower.`,
     road: [
       { when: "2022", title: "First run", text: "January 18, 2022" },
@@ -2004,7 +2004,7 @@ const S = {
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
     d1Text: "Em novembro de 2021 me inscrevi no 70.3 de Cascais sem ter tênis de corrida, sem bike e sem nadar desde 2009. Nove meses para me preparar. No dia 18 de janeiro de 2022 saí para a primeira corrida. Foi miserável do início ao fim, e eu não fazia ideia de como um dia completaria um 70.3.",
-    d1Then: "DIA 1", d1Now: "HOJE", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
+    d1Then: "DIA 1", d1Now: "HOJE", d1Treadmill: "ESTEIRA", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
     d1Delta: (p, h, x) => `${p} mais rápido por ${x}, com o coração ${h} batimentos mais baixo.`,
     road: [
       { when: "2022", title: "Primeira corrida", text: "18 de Janeiro, 2022" },
@@ -2099,7 +2099,7 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
 }
 
 const DAY_ONE_ID = 6545032601;
-const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline";
+const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline,trainer";
 function VisitPill({ lang }) {
   const [c, setC] = useState(null);
   useEffect(() => {
@@ -2129,9 +2129,9 @@ function VisitPill({ lang }) {
   );
 }
 
-function RouteTrace({ poly, color, h = 150 }) {
+function RouteTrace({ poly, color, h = 150, empty }) {
   const pts = decodePoly(poly);
-  if (pts.length < 2) return <div style={{ height: h }} />;
+  if (pts.length < 2) return <div style={{ height: h, display: "flex", alignItems: "center", justifyContent: "center", border: `1px dashed ${color}`, opacity: 0.6, fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.14em", color }}>{empty}</div>;
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -2149,7 +2149,7 @@ function DayOne({ lang, unitSystem }) {
   useEffect(() => {
     Promise.all([
       q(`activities?select=${D1_COLS}&id=eq.${DAY_ONE_ID}`),
-      q(`activities?select=${D1_COLS}&sport_type=eq.Run&trainer=eq.false&distance=gte.5000&average_heartrate=gt.0&map_summary_polyline=neq.&order=start_date_local.desc&limit=1`),
+      q(`activities?select=${D1_COLS}&sport_type=eq.Run&distance=gte.5000&average_heartrate=gt.0&order=start_date_local.desc&limit=1`),
     ]).then(([a, b]) => { if (Array.isArray(a) && a[0] && Array.isArray(b) && b[0]) setRuns([a[0], b[0]]); }).catch(() => {});
   }, []);
   if (!runs) return null;
@@ -2162,7 +2162,7 @@ function DayOne({ lang, unitSystem }) {
   const col = (r, label, color) => (
     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
       <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}</div>
-      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} /></div>
+      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} /></div>
       <div style={{ display: "flex", gap: "1.75rem", flexWrap: "wrap" }}>
         {[[dist(r), unit, s.d1Dist], [fmtPace(pace(r), ""), "/" + unit, s.d1Pace], [Math.round(r.average_heartrate), "bpm", s.d1Hr]].map(([v, u, l]) => (
           <div key={l}>
