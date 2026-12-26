@@ -1946,6 +1946,7 @@ const S = {
     nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "YEAR BY YEAR", "RECORDS", "THE CLOCK", "THE GARAGE", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
+    onPath: (y, m, d) => <>{y} {y === 1 ? "year" : "years"}, {m} {m === 1 ? "month" : "months"}<br />and {d} {d === 1 ? "day" : "days"} on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
@@ -1999,6 +2000,7 @@ const S = {
     nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "ANO A ANO", "RECORDES", "O RELÓGIO", "A GARAGEM", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
+    onPath: (y, m, d) => <>{y} {y === 1 ? "ano" : "anos"}, {m} {m === 1 ? "mês" : "meses"}<br />e {d} {d === 1 ? "dia" : "dias"} no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
@@ -2083,8 +2085,8 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
       <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
        <div style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", gap: "1.6rem" }}>
         <Kicker>{s.kicker}</Kicker>
-        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 800, lineHeight: 0.95, margin: 0 }}>
-          {s.dayOn(path ? path.days.toLocaleString("en-US") : "…")}
+        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(2.3rem,5.6vw,4.4rem)", fontWeight: 800, lineHeight: 1.02, margin: 0 }}>
+          {(() => { const [y, m, d] = sinceStart(); return s.onPath(y, m, d); })()}
         </h1>
         <p style={{ margin: 0, maxWidth: 540, fontSize: "1.05rem", lineHeight: 1.6, color: C.dim }}>{s.intro}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", fontFamily: F.mono }}>
@@ -2098,6 +2100,14 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   );
 }
 
+// time since the first run (18 Jan 2022) as years, months, days
+const PATH_START = [2022, 0, 18];
+const sinceStart = (now = new Date()) => {
+  let y = now.getFullYear() - PATH_START[0], m = now.getMonth() - PATH_START[1], d = now.getDate() - PATH_START[2];
+  if (d < 0) { m -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if (m < 0) { y -= 1; m += 12; }
+  return [y, m, d];
+};
 const DAY_ONE_ID = 6545032601;
 const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline,trainer";
 function VisitPill({ lang }) {
@@ -2129,9 +2139,28 @@ function VisitPill({ lang }) {
   );
 }
 
-function RouteTrace({ poly, color, h = 150, empty }) {
+// treadmill runs have no route: a runner-on-a-treadmill pictogram in the same line style
+function TreadmillIcon({ color, h, label }) {
+  return (
+    <div style={{ height: h, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      <svg viewBox="0 0 120 120" style={{ height: h - 30, width: "auto", display: "block" }} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="54" cy="16" r="9" fill={color} stroke="none" />
+        <path d="M50 32 L45 62" />
+        <path d="M34 38 L50 32 L62 44 L74 36" />
+        <path d="M34 38 L28 50" />
+        <path d="M45 62 L64 76 L64 100" />
+        <path d="M45 62 L36 86 L14 94" />
+        <path d="M80 50 L98 34 L90 22" />
+        <path d="M98 34 L108 56 L98 104" />
+        <path d="M10 106 L98 106" />
+      </svg>
+      <div style={{ fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.16em", color, opacity: 0.8 }}>{label}</div>
+    </div>
+  );
+}
+function RouteTrace({ poly, color, h = 150, empty, id }) {
   const pts = decodePoly(poly);
-  if (pts.length < 2) return <div style={{ height: h, display: "flex", alignItems: "center", justifyContent: "center", border: `1px dashed ${color}`, opacity: 0.6, fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.14em", color }}>{empty}</div>;
+  if (pts.length < 2) return <TreadmillIcon color={color} h={h} label={empty} />;
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -2162,7 +2191,7 @@ function DayOne({ lang, unitSystem }) {
   const col = (r, label, color) => (
     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
       <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}</div>
-      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} /></div>
+      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} id={r.id} /></div>
       <div style={{ display: "flex", gap: "1.75rem", flexWrap: "wrap" }}>
         {[[dist(r), unit, s.d1Dist], [fmtPace(pace(r), ""), "/" + unit, s.d1Pace], [Math.round(r.average_heartrate), "bpm", s.d1Hr]].map(([v, u, l]) => (
           <div key={l}>
