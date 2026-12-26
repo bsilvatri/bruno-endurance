@@ -2131,7 +2131,18 @@ function VisitPill({ lang }) {
 
 function RouteTrace({ poly, color, h = 150, empty }) {
   const pts = decodePoly(poly);
-  if (pts.length < 2) return <div style={{ height: h, display: "flex", alignItems: "center", justifyContent: "center", border: `1px dashed ${color}`, opacity: 0.6, fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.14em", color }}>{empty}</div>;
+  if (pts.length < 2) return (
+    // treadmill: a belt loop with slats that keep rolling, in the same line style as a route
+    <div style={{ height: h, position: "relative" }}>
+      <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: h, display: "block" }}>
+        <rect x="40" y="52" width="220" height="46" rx="23" fill="none" stroke={color} strokeWidth="2.5" />
+        <rect className="m-belt" x="48" y="60" width="204" height="30" rx="15" fill="none" stroke={color} strokeWidth="6" strokeDasharray="2 9" opacity="0.55" />
+        <circle cx="63" cy="75" r="9" fill="none" stroke={color} strokeWidth="2" />
+        <circle cx="237" cy="75" r="9" fill="none" stroke={color} strokeWidth="2" />
+      </svg>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, textAlign: "center", fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.18em", color, opacity: 0.8 }}>{empty}</div>
+    </div>
+  );
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
