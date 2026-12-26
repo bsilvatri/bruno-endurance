@@ -2075,7 +2075,7 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   const stats = [
     { v: path?.streak, l: s.streak },
     { v: finishes, l: s.finishes },
-    countries ? { v: countries, l: s.countries } : { v: sessions, l: s.sessions },
+    { v: countries, l: s.countries },
   ];
   return (
     <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
