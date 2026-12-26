@@ -2075,7 +2075,7 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   const stats = [
     { v: path?.streak, l: s.streak },
     { v: finishes, l: s.finishes },
-    countries ? { v: countries, l: s.countries } : { v: sessions, l: s.sessions },
+    { v: countries, l: s.countries },
   ];
   return (
     <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
@@ -2139,28 +2139,9 @@ function VisitPill({ lang }) {
   );
 }
 
-// treadmill runs have no route: a runner-on-a-treadmill pictogram in the same line style
-function TreadmillIcon({ color, h, label }) {
-  return (
-    <div style={{ height: h, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
-      <svg viewBox="0 0 120 120" style={{ height: h - 30, width: "auto", display: "block" }} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="54" cy="16" r="9" fill={color} stroke="none" />
-        <path d="M50 32 L45 62" />
-        <path d="M34 38 L50 32 L62 44 L74 36" />
-        <path d="M34 38 L28 50" />
-        <path d="M45 62 L64 76 L64 100" />
-        <path d="M45 62 L36 86 L14 94" />
-        <path d="M80 50 L98 34 L90 22" />
-        <path d="M98 34 L108 56 L98 104" />
-        <path d="M10 106 L98 106" />
-      </svg>
-      <div style={{ fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.16em", color, opacity: 0.8 }}>{label}</div>
-    </div>
-  );
-}
 function RouteTrace({ poly, color, h = 150, empty, id }) {
   const pts = decodePoly(poly);
-  if (pts.length < 2) return <TreadmillIcon color={color} h={h} label={empty} />;
+  if (pts.length < 2) return <div style={{ height: h }} />;
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -2190,7 +2171,7 @@ function DayOne({ lang, unitSystem }) {
   const dp = pace(a) - pace(b), dh = Math.round(a.average_heartrate) - Math.round(b.average_heartrate);
   const col = (r, label, color) => (
     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-      <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}</div>
+      <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}{!r.map_summary_polyline && ` · ${s.d1Treadmill}`}</div>
       <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} id={r.id} /></div>
       <div style={{ display: "flex", gap: "1.75rem", flexWrap: "wrap" }}>
         {[[dist(r), unit, s.d1Dist], [fmtPace(pace(r), ""), "/" + unit, s.d1Pace], [Math.round(r.average_heartrate), "bpm", s.d1Hr]].map(([v, u, l]) => (
