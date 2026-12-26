@@ -1946,12 +1946,13 @@ const S = {
     nav: ["THE ROAD", "THIS WEEK", "SEASONS", "THE NUMBERS", "YEAR BY YEAR", "RECORDS", "THE CLOCK", "THE GARAGE", "THE WORLD"],
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
+    onPath: (y, m, d) => <>{y} {y === 1 ? "year" : "years"}, {m} {m === 1 ? "month" : "months"}<br />and {d} {d === 1 ? "day" : "days"} on the path.</>,
     intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
     d1Text: "In November 2021 I signed up for 70.3 Cascais with no running shoes, no bike, and no swimming since 2009. Nine months to get ready. On January 18, 2022 I went out for my first run. I was miserable from start to finish and had no idea how I would ever finish a 70.3.",
-    d1Then: "DAY 1", d1Now: "TODAY", d1Treadmill: "TREADMILL", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
+    d1Then: "DAY 1", d1Now: "TODAY", d1Treadmill: "TREADMILL · PACE PER LAP", d1Dist: "distance", d1Pace: "pace", d1Hr: "avg heart rate",
     d1Delta: (p, h, x) => `${p} faster per ${x}, with the heart ${h} beats lower.`,
     road: [
       { when: "2022", title: "First run", text: "January 18, 2022" },
@@ -1999,12 +2000,13 @@ const S = {
     nav: ["A ESTRADA", "ESTA SEMANA", "TEMPORADAS", "OS NÚMEROS", "ANO A ANO", "RECORDES", "O RELÓGIO", "A GARAGEM", "O MUNDO"],
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
+    onPath: (y, m, d) => <>{y} {y === 1 ? "ano" : "anos"}, {m} {m === 1 ? "mês" : "meses"}<br />e {d} {d === 1 ? "dia" : "dias"} no caminho.</>,
     intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
     d1Text: "Em novembro de 2021 me inscrevi no 70.3 de Cascais sem ter tênis de corrida, sem bike e sem nadar desde 2009. Nove meses para me preparar. No dia 18 de janeiro de 2022 saí para a primeira corrida. Foi miserável do início ao fim, e eu não fazia ideia de como um dia completaria um 70.3.",
-    d1Then: "DIA 1", d1Now: "HOJE", d1Treadmill: "ESTEIRA", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
+    d1Then: "DIA 1", d1Now: "HOJE", d1Treadmill: "ESTEIRA · PACE POR VOLTA", d1Dist: "distância", d1Pace: "pace", d1Hr: "FC média",
     d1Delta: (p, h, x) => `${p} mais rápido por ${x}, com o coração ${h} batimentos mais baixo.`,
     road: [
       { when: "2022", title: "Primeira corrida", text: "18 de Janeiro, 2022" },
@@ -2083,8 +2085,8 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
       <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
        <div style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", gap: "1.6rem" }}>
         <Kicker>{s.kicker}</Kicker>
-        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 800, lineHeight: 0.95, margin: 0 }}>
-          {s.dayOn(path ? path.days.toLocaleString("en-US") : "…")}
+        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(2.3rem,5.6vw,4.4rem)", fontWeight: 800, lineHeight: 1.02, margin: 0 }}>
+          {(() => { const [y, m, d] = sinceStart(); return s.onPath(y, m, d); })()}
         </h1>
         <p style={{ margin: 0, maxWidth: 540, fontSize: "1.05rem", lineHeight: 1.6, color: C.dim }}>{s.intro}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", fontFamily: F.mono }}>
@@ -2098,6 +2100,14 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   );
 }
 
+// time since the first run (18 Jan 2022) as years, months, days
+const PATH_START = [2022, 0, 18];
+const sinceStart = (now = new Date()) => {
+  let y = now.getFullYear() - PATH_START[0], m = now.getMonth() - PATH_START[1], d = now.getDate() - PATH_START[2];
+  if (d < 0) { m -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if (m < 0) { y -= 1; m += 12; }
+  return [y, m, d];
+};
 const DAY_ONE_ID = 6545032601;
 const D1_COLS = "id,start_date_local,distance,moving_time,average_heartrate,max_heartrate,map_summary_polyline,trainer";
 function VisitPill({ lang }) {
@@ -2129,20 +2139,27 @@ function VisitPill({ lang }) {
   );
 }
 
-function RouteTrace({ poly, color, h = 150, empty }) {
-  const pts = decodePoly(poly);
-  if (pts.length < 2) return (
-    // treadmill: a belt loop with slats that keep rolling, in the same line style as a route
-    <div style={{ height: h, position: "relative" }}>
-      <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: h, display: "block" }}>
-        <rect x="40" y="52" width="220" height="46" rx="23" fill="none" stroke={color} strokeWidth="2.5" />
-        <rect className="m-belt" x="48" y="60" width="204" height="30" rx="15" fill="none" stroke={color} strokeWidth="6" strokeDasharray="2 9" opacity="0.55" />
-        <circle cx="63" cy="75" r="9" fill="none" stroke={color} strokeWidth="2" />
-        <circle cx="237" cy="75" r="9" fill="none" stroke={color} strokeWidth="2" />
-      </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, textAlign: "center", fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.18em", color, opacity: 0.8 }}>{empty}</div>
+// treadmill runs have no route: show each lap's pace as bars instead (faster = taller)
+function TreadmillSplits({ id, color, h, label }) {
+  const [laps, setLaps] = useState(null);
+  useEffect(() => { if (id) q(`activity_laps?select=lap_index,distance,moving_time&activity_id=eq.${id}&order=lap_index`).then(d => setLaps(Array.isArray(d) ? d.filter(l => l.distance > 200 && l.moving_time > 0) : [])).catch(() => setLaps([])); }, [id]);
+  const sp = (laps || []).map(l => l.distance / l.moving_time);
+  const mx = Math.max(...sp, 0.1), mn = Math.min(...sp, mx);
+  const lo = mn - (mx - mn) * 0.6 - 0.05;
+  return (
+    <div style={{ height: h, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+      {sp.length > 1 && (
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: h - 26, borderBottom: `1.5px solid ${color}` }}>
+          {sp.map((v, i) => <div key={i} style={{ flex: 1, height: `${((v - lo) / (mx - lo)) * 100}%`, background: color, opacity: 0.35 + 0.65 * ((v - mn) / ((mx - mn) || 1)) }} />)}
+        </div>
+      )}
+      <div style={{ fontFamily: F.mono, fontSize: "0.58rem", letterSpacing: "0.16em", color, opacity: 0.8, marginTop: 8 }}>{label}</div>
     </div>
   );
+}
+function RouteTrace({ poly, color, h = 150, empty, id }) {
+  const pts = decodePoly(poly);
+  if (pts.length < 2) return <TreadmillSplits id={id} color={color} h={h} label={empty} />;
   const k = Math.cos(pts[0][1] * Math.PI / 180);
   const xs = pts.map(p => p[0] * k), ys = pts.map(p => -p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -2173,7 +2190,7 @@ function DayOne({ lang, unitSystem }) {
   const col = (r, label, color) => (
     <div style={{ flex: "1 1 260px", minWidth: 0 }}>
       <div style={{ fontFamily: F.mono, fontSize: "0.68rem", letterSpacing: "0.14em", color }}>{label} · {date(r)}</div>
-      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} /></div>
+      <div style={{ margin: "1rem 0" }}><RouteTrace poly={r.map_summary_polyline} color={color} empty={s.d1Treadmill} id={r.id} /></div>
       <div style={{ display: "flex", gap: "1.75rem", flexWrap: "wrap" }}>
         {[[dist(r), unit, s.d1Dist], [fmtPace(pace(r), ""), "/" + unit, s.d1Pace], [Math.round(r.average_heartrate), "bpm", s.d1Hr]].map(([v, u, l]) => (
           <div key={l}>
