@@ -1947,7 +1947,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "year" : "years"}, {m} {m === 1 ? "month" : "months"}<br />and {d} {d === 1 ? "day" : "days"} on the path.</>,
-    intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
+    intro: "Shugyō (修行). 修, shu: to cultivate, to discipline. 行, gyō: to walk, to practice. Born in Buddhist monasteries as the name for ascetic practice, the word passed to the martial arts as the hard training of a whole life. It is not training for one day; it is discipline repeated, day after day, with no finish line: the goal is not the race, it is who you become by training. This site is the record of my shugyō.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
@@ -2001,7 +2001,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "ano" : "anos"}, {m} {m === 1 ? "mês" : "meses"}<br />e {d} {d === 1 ? "dia" : "dias"} no caminho.</>,
-    intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
+    intro: "Shugyō (修行). 修, shu: cultivar, disciplinar. 行, gyō: caminhar, praticar. Nascida nos mosteiros budistas para nomear a prática ascética, a palavra passou às artes marciais como o treino rigoroso de uma vida inteira. Não é treinar para um dia; é a disciplina repetida, dia após dia, sem linha de chegada: o objetivo não é a prova, é quem você se torna treinando. Este site é o registro do meu shugyō.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
@@ -2070,30 +2070,23 @@ const isSwim = t => t === "Swim";
 const isBike = t => t === "Ride" || t === "VirtualRide";
 const isRun = t => t === "Run";
 
-function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
+function SplitHero({ lang, unitSystem }) {
   const s = S[lang];
-  const stats = [
-    { v: path?.streak, l: s.streak },
-    { v: finishes, l: s.finishes },
-    { v: countries, l: s.countries },
-  ];
   return (
-    <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
-      <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg, padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", gap: "2rem" }}>
-        <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "7.5rem", lineHeight: 1, writingMode: "vertical-rl", whiteSpace: "nowrap", alignSelf: "center", flex: "0 0 auto", height: "2.05em" }}>修行</div>
+    <section id="road" className="m-split-hero" style={{ scrollMarginTop: 50, borderBottom: `1px solid ${C.border}` }}>
+      <div className="m-hero-col" style={{ background: C.ink, color: C.bg }}>
+        <div className="m-hero-strip" style={{ maxWidth: 980, margin: "0 auto", boxSizing: "border-box", padding: "2.5rem 2rem", display: "flex", alignItems: "center", gap: "2.5rem" }}>
+          <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "6.5rem", lineHeight: 1, whiteSpace: "nowrap", flex: "0 0 auto" }}>修行</div>
+          <p className="m-hero-def" style={{ margin: 0, maxWidth: 600, fontSize: "1rem", lineHeight: 1.65, color: C.bg, opacity: 0.8 }}>{s.intro}</p>
+        </div>
       </div>
-      <div style={{ flex: "1 1 520px", padding: "4rem 3.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
-       <div style={{ width: "100%", maxWidth: 760, display: "flex", flexDirection: "column", gap: "1.6rem" }}>
+      <div className="m-hero-main" style={{ maxWidth: 980, margin: "0 auto", padding: "4.5rem 2rem 5rem" }}>
+       <div>
         <Kicker>{s.kicker}</Kicker>
-        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(2.3rem,5.6vw,4.4rem)", fontWeight: 800, lineHeight: 1.02, margin: 0 }}>
+        <h1 style={{ fontFamily: F.heading, fontSize: "clamp(2.3rem,5.6vw,4.4rem)", fontWeight: 800, lineHeight: 1.02, margin: "1.6rem 0 4.5rem" }}>
           {(() => { const [y, m, d] = sinceStart(); return s.onPath(y, m, d); })()}
         </h1>
-        <p style={{ margin: 0, maxWidth: 540, fontSize: "1.05rem", lineHeight: 1.6, color: C.dim }}>{s.intro}</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", fontFamily: F.mono }}>
-          {stats.map(x => (
-            <div key={x.l}><div style={{ fontSize: "2rem" }}>{x.v == null ? "—" : x.v.toLocaleString("en-US")}</div><div style={{ fontSize: "0.7rem", color: C.muted }}>{x.l}</div></div>
-          ))}
-        </div>
+        <RoadBody lang={lang} unitSystem={unitSystem} />
        </div>
       </div>
     </section>
@@ -2197,10 +2190,10 @@ function DayOne({ lang, unitSystem }) {
   );
 }
 
-function RoadSection({ lang, unitSystem }) {
+function RoadBody({ lang, unitSystem }) {
   const s = S[lang];
   return (
-    <Band id="road">
+    <>
       <Kicker>{s.roadKicker}</Kicker>
       <BigTitle mb="1.25rem">{s.roadTitle}</BigTitle>
       <p style={{ maxWidth: 640, margin: "0 0 3rem", fontSize: "0.95rem", lineHeight: 1.8, color: C.dim }}>{T[lang].foreword[0]}</p>
@@ -2217,7 +2210,7 @@ function RoadSection({ lang, unitSystem }) {
       </div>
       <DayOne lang={lang} unitSystem={unitSystem} />
       <p style={{ margin: "3rem 0 0", fontFamily: F.heading, fontSize: "1.1rem", color: C.green }}>{T[lang].foreword[3]}</p>
-    </Band>
+    </>
   );
 }
 
@@ -3114,8 +3107,7 @@ export default function App() {
         </div>
       )}
 
-      <SplitHero lang={lang} path={path} finishes={races.filter(r => r.status === "fin").length || null} countries={countryCount} sessions={hero?.total_activities} goto={goto} />
-      <RoadSection lang={lang} unitSystem={unitSystem} />
+      <SplitHero lang={lang} unitSystem={unitSystem} />
       <WeekSection lang={lang} unitSystem={unitSystem} />
       <SeasonsSection lang={lang} races={races} />
       <NumbersSection lang={lang} unitSystem={unitSystem} path={path} />

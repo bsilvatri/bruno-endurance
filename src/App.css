@@ -443,7 +443,10 @@
   .m-band { padding: 3.5rem 1.25rem !important; }
   .m-hero-col { flex: 1 1 100% !important; flex-direction: row !important; align-items: center; padding: 1.5rem 1.25rem !important; }
   .m-hero-kanji { writing-mode: horizontal-tb !important; font-size: 4.5rem !important; align-self: auto !important; height: auto !important; }
-  .m-split-hero > div:last-child { padding: 2.5rem 1.25rem !important; }
+  .m-hero-strip { padding: 1.75rem 1.25rem !important; gap: 1rem !important; flex-direction: column; align-items: flex-start !important; }
+  .m-hero-def { font-size: 0.88rem !important; }
+  .m-hero-col { padding: 0 !important; }
+  .m-hero-main { padding: 3rem 1.25rem !important; }
   .m-road { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 2rem !important; }
   .m-road-line { display: none; }
   .m-week { grid-template-columns: repeat(7, 128px) !important; overflow-x: auto; padding-bottom: 0.5rem; }
