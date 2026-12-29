@@ -1947,7 +1947,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "year" : "years"}, {m} {m === 1 ? "month" : "months"}<br />and {d} {d === 1 ? "day" : "days"} on the path.</>,
-    intro: "Shugyō (修行). 修, shu: to cultivate, to discipline. 行, gyō: to walk, to practice. Born in Buddhist monasteries as the name for ascetic practice, the word passed to the martial arts as the hard training of a whole life. It is not training for one day; it is discipline repeated, day after day, with no finish line: the goal is not the race, it is who you become by training. This site is the record of my shugyō.",
+    enter: "ENTER", intro: "Shugyō (修行). 修, shu: to cultivate, to discipline. 行, gyō: to walk, to practice. Born in Buddhist monasteries as the name for ascetic practice, the word passed to the martial arts as the hard training of a whole life. It is not training for one day; it is discipline repeated, day after day, with no finish line: the goal is not the race, it is who you become by training. This site is the record of my shugyō.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
@@ -2001,7 +2001,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "ano" : "anos"}, {m} {m === 1 ? "mês" : "meses"}<br />e {d} {d === 1 ? "dia" : "dias"} no caminho.</>,
-    intro: "Shugyō (修行). 修, shu: cultivar, disciplinar. 行, gyō: caminhar, praticar. Nascida nos mosteiros budistas para nomear a prática ascética, a palavra passou às artes marciais como o treino rigoroso de uma vida inteira. Não é treinar para um dia; é a disciplina repetida, dia após dia, sem linha de chegada: o objetivo não é a prova, é quem você se torna treinando. Este site é o registro do meu shugyō.",
+    enter: "ENTRAR", intro: "Shugyō (修行). 修, shu: cultivar, disciplinar. 行, gyō: caminhar, praticar. Nascida nos mosteiros budistas para nomear a prática ascética, a palavra passou às artes marciais como o treino rigoroso de uma vida inteira. Não é treinar para um dia; é a disciplina repetida, dia após dia, sem linha de chegada: o objetivo não é a prova, é quem você se torna treinando. Este site é o registro do meu shugyō.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
@@ -3013,6 +3013,32 @@ function YearHours({ lang, path, dark }) {
 
 const V2_NAV_IDS = ["road", "week", "seasons", "numbers", "ledger", "records", "clock", "garage", "geography"];
 
+// full-screen black landing with the Shugyō definition; shown once per browser session, skipped for links to a section
+function Splash({ lang, setLang }) {
+  const s = S[lang];
+  const [show, setShow] = useState(() => { try { return !location.hash && !sessionStorage.getItem("bs_entered"); } catch { return false; } });
+  const [leaving, setLeaving] = useState(false);
+  const enter = () => { try { sessionStorage.setItem("bs_entered", "1"); } catch {} setLeaving(true); setTimeout(() => setShow(false), 650); };
+  useEffect(() => {
+    if (!show) return;
+    document.body.style.overflow = "hidden";
+    const k = e => { if (e.key === "Enter" || e.key === " ") enter(); };
+    window.addEventListener("keydown", k);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", k); };
+  }, [show]);
+  if (!show) return null;
+  return (
+    <div className="m-splash" role="dialog" aria-label="Shugyō" style={{ position: "fixed", inset: 0, zIndex: 5000, background: C.ink, color: C.bg, fontFamily: F.body, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem 1.5rem", opacity: leaving ? 0 : 1, transition: "opacity 0.65s ease", overflowY: "auto" }}>
+      <button onClick={() => setLang(lang === "pt" ? "en" : "pt")} style={{ position: "absolute", top: 18, right: 22, background: "none", border: `1px solid rgba(240,235,224,0.3)`, color: C.bg, fontFamily: F.mono, fontSize: "0.62rem", letterSpacing: "0.12em", padding: "0.35rem 0.6rem", cursor: "pointer" }}>{lang === "pt" ? "EN" : "PT"}</button>
+      <div style={{ maxWidth: 620, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "2.25rem" }}>
+        <div className="m-splash-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "clamp(5.5rem,14vw,10rem)", lineHeight: 1 }}>修行</div>
+        <p style={{ margin: 0, fontSize: "clamp(0.92rem,1.4vw,1.05rem)", lineHeight: 1.75, opacity: 0.82 }}>{s.intro}</p>
+        <button onClick={enter} autoFocus className="m-splash-enter" style={{ background: "none", border: `1px solid ${C.bg}`, color: C.bg, fontFamily: F.mono, fontSize: "0.75rem", letterSpacing: "0.3em", padding: "0.9rem 2.4rem", cursor: "pointer" }}>{s.enter}</button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [hero, setHero] = useState(null);
   const [sports, setSports] = useState(null);
@@ -3068,6 +3094,7 @@ export default function App() {
 
   return (
     <LangContext.Provider value={lang}>
+    <Splash lang={lang} setLang={setLang} />
     <div style={{ background: C.bg, color: C.ink, fontFamily: F.body, fontSize: 14, minHeight: "100vh" }}>
       {/* NAV */}
       <nav className="m-nav" style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(237,232,220,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem", height: 50 }}>

@@ -472,3 +472,6 @@
 @media (max-width: 1480px) { .m-visits-total { display: none; } }
 @media (min-width: 721px) and (max-width: 1240px) { .m-nav-buttons button { letter-spacing: 0.08em !important; font-size: 0.54rem !important; } }
 @media (min-width: 769px) and (max-width: 1100px) { .m-visits { display: none !important; } }
+
+.m-splash-enter { transition: background 0.2s, color 0.2s; }
+.m-splash-enter:hover { background: #F2EDE3 !important; color: #1B1A17 !important; outline: none; }
