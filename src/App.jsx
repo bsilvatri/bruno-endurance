@@ -1947,7 +1947,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATHLETE · RIO DE JANEIRO",
     dayOn: n => <>Day {n}<br />on the path.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "year" : "years"}, {m} {m === 1 ? "month" : "months"}<br />and {d} {d === 1 ? "day" : "days"} on the path.</>,
-    intro: "Shugyō: giving yourself to a demanding process, day after day, until the repetition itself becomes the path. This is the log of mine.",
+    intro: "Shugyō (修行). 修, shu: to cultivate, to discipline. 行, gyō: to walk, to practice. Born in Buddhist monasteries as the name for ascetic practice, the word passed to the martial arts as the hard training of a whole life. It is not training for one day; it is discipline repeated, day after day, until the practice itself becomes the path. This is the record of mine.",
     streak: "day streak", finishes: "finish lines", countries: "countries", sessions: "sessions",
     roadKicker: "THE ROAD", roadTitle: "Zero to Ironman.",
     d1Kicker: "DAY ONE", d1Title: "The first run, and the latest.",
@@ -2001,7 +2001,7 @@ const S = {
     kicker: "BRUNO SILVA · TRIATLETA · RIO DE JANEIRO",
     dayOn: n => <>Dia {n}<br />no caminho.</>,
     onPath: (y, m, d) => <>{y} {y === 1 ? "ano" : "anos"}, {m} {m === 1 ? "mês" : "meses"}<br />e {d} {d === 1 ? "dia" : "dias"} no caminho.</>,
-    intro: "Shugyō: entregar-se a um processo exigente, dia após dia, até que a própria repetição se torne o caminho. Este é o registro do meu.",
+    intro: "Shugyō (修行). 修, shu: cultivar, disciplinar. 行, gyō: caminhar, praticar. Nascida nos mosteiros budistas para nomear a prática ascética, a palavra passou às artes marciais como o treino rigoroso de uma vida inteira. Não é treinar para um dia; é a disciplina repetida, dia após dia, até que a própria prática se torne o caminho. Este é o registro do meu.",
     streak: "dias seguidos", finishes: "linhas de chegada", countries: "países", sessions: "sessões",
     roadKicker: "A ESTRADA", roadTitle: "Do zero ao Ironman.",
     d1Kicker: "DIA 1", d1Title: "A primeira corrida, e a mais recente.",
@@ -2077,7 +2077,7 @@ function SplitHero({ lang, unitSystem }) {
       <div className="m-hero-col" style={{ background: C.ink, color: C.bg }}>
         <div className="m-hero-strip" style={{ maxWidth: 980, margin: "0 auto", boxSizing: "border-box", padding: "2.5rem 2rem", display: "flex", alignItems: "center", gap: "2.5rem" }}>
           <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "6.5rem", lineHeight: 1, whiteSpace: "nowrap", flex: "0 0 auto" }}>修行</div>
-          <p className="m-hero-def" style={{ margin: 0, maxWidth: 520, fontSize: "1rem", lineHeight: 1.65, color: C.bg, opacity: 0.8 }}>{s.intro}</p>
+          <p className="m-hero-def" style={{ margin: 0, maxWidth: 600, fontSize: "1rem", lineHeight: 1.65, color: C.bg, opacity: 0.8 }}>{s.intro}</p>
         </div>
       </div>
       <div className="m-hero-main" style={{ maxWidth: 980, margin: "0 auto", padding: "4.5rem 2rem 5rem" }}>
