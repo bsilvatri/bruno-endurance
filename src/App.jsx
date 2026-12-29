@@ -2072,11 +2072,6 @@ const isRun = t => t === "Run";
 
 function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
   const s = S[lang];
-  const stats = [
-    { v: path?.streak, l: s.streak },
-    { v: finishes, l: s.finishes },
-    { v: countries, l: s.countries },
-  ];
   return (
     <section className="m-split-hero" style={{ display: "flex", flexWrap: "wrap", minHeight: 560, borderBottom: `1px solid ${C.border}` }}>
       <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg, padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", gap: "2rem" }}>
@@ -2089,11 +2084,6 @@ function SplitHero({ lang, path, finishes, countries, sessions, goto }) {
           {(() => { const [y, m, d] = sinceStart(); return s.onPath(y, m, d); })()}
         </h1>
         <p style={{ margin: 0, maxWidth: 540, fontSize: "1.05rem", lineHeight: 1.6, color: C.dim }}>{s.intro}</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "2.5rem", fontFamily: F.mono }}>
-          {stats.map(x => (
-            <div key={x.l}><div style={{ fontSize: "2rem" }}>{x.v == null ? "—" : x.v.toLocaleString("en-US")}</div><div style={{ fontSize: "0.7rem", color: C.muted }}>{x.l}</div></div>
-          ))}
-        </div>
        </div>
       </div>
     </section>
