@@ -2075,9 +2075,8 @@ function SplitHero({ lang, unitSystem }) {
   return (
     <section id="road" className="m-split-hero" style={{ scrollMarginTop: 50, borderBottom: `1px solid ${C.border}` }}>
       <div className="m-hero-col" style={{ background: C.ink, color: C.bg }}>
-        <div className="m-hero-strip" style={{ maxWidth: 980, margin: "0 auto", boxSizing: "border-box", padding: "2.5rem 2rem", display: "flex", alignItems: "center", gap: "2.5rem" }}>
-          <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "6.5rem", lineHeight: 1, whiteSpace: "nowrap", flex: "0 0 auto" }}>修行</div>
-          <p className="m-hero-def" style={{ margin: 0, maxWidth: 600, fontSize: "1rem", lineHeight: 1.65, color: C.bg, opacity: 0.8 }}>{s.intro}</p>
+        <div className="m-hero-strip" style={{ maxWidth: 980, margin: "0 auto", boxSizing: "border-box", padding: "1.4rem 2rem", display: "flex", alignItems: "center", gap: "2.5rem" }}>
+          <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "3.2rem", lineHeight: 1, whiteSpace: "nowrap", flex: "0 0 auto" }}>修行</div>
         </div>
       </div>
       <div className="m-hero-main" style={{ maxWidth: 980, margin: "0 auto", padding: "4.5rem 2rem 5rem" }}>
