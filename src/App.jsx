@@ -2073,15 +2073,15 @@ const isRun = t => t === "Run";
 function SplitHero({ lang, unitSystem }) {
   const s = S[lang];
   return (
-    <section id="road" className="m-split-hero" style={{ scrollMarginTop: 50, display: "flex", flexWrap: "wrap", borderBottom: `1px solid ${C.border}` }}>
-      <div className="m-hero-col" style={{ flex: "0 0 280px", background: C.ink, color: C.bg }}>
-        <div className="m-hero-stick" style={{ position: "sticky", top: 50, minHeight: "calc(100vh - 50px)", boxSizing: "border-box", padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: "2.5rem" }}>
-          <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "7.5rem", lineHeight: 1, writingMode: "vertical-rl", whiteSpace: "nowrap", flex: "0 0 auto", height: "2.05em" }}>修行</div>
-          <p className="m-hero-def" style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.65, color: C.bg, opacity: 0.78 }}>{s.intro}</p>
+    <section id="road" className="m-split-hero" style={{ scrollMarginTop: 50, borderBottom: `1px solid ${C.border}` }}>
+      <div className="m-hero-col" style={{ background: C.ink, color: C.bg }}>
+        <div className="m-hero-strip" style={{ maxWidth: 980, margin: "0 auto", boxSizing: "border-box", padding: "2.5rem 2rem", display: "flex", alignItems: "center", gap: "2.5rem" }}>
+          <div aria-label="Shugyō" className="m-hero-kanji" style={{ fontFamily: F.heading, fontWeight: 800, fontSize: "6.5rem", lineHeight: 1, whiteSpace: "nowrap", flex: "0 0 auto" }}>修行</div>
+          <p className="m-hero-def" style={{ margin: 0, maxWidth: 520, fontSize: "1rem", lineHeight: 1.65, color: C.bg, opacity: 0.8 }}>{s.intro}</p>
         </div>
       </div>
-      <div className="m-hero-main" style={{ flex: "1 1 520px", minWidth: 0, padding: "5rem 3.5rem" }}>
-       <div style={{ maxWidth: 900, margin: "0 auto" }}>
+      <div className="m-hero-main" style={{ maxWidth: 980, margin: "0 auto", padding: "4.5rem 2rem 5rem" }}>
+       <div>
         <Kicker>{s.kicker}</Kicker>
         <h1 style={{ fontFamily: F.heading, fontSize: "clamp(2.3rem,5.6vw,4.4rem)", fontWeight: 800, lineHeight: 1.02, margin: "1.6rem 0 4.5rem" }}>
           {(() => { const [y, m, d] = sinceStart(); return s.onPath(y, m, d); })()}
